@@ -1,0 +1,85 @@
+.point-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 90px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+
+  background: #ffffff;
+  color: inherit;
+  text-decoration: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.point-card:hover {
+  border-color: #00695c;
+  box-shadow: 0 4px 16px rgb(0 105 92 / 8%);
+  transform: translateY(-2px);
+}
+
+.point-card__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 90px;
+  box-sizing: border-box;
+
+  padding: 10px 15px !important;
+}
+
+.point-card__header {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.point-card__title {
+  overflow: hidden;
+
+  color: #212121;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 19px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.point-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.point-card__value {
+  overflow: hidden;
+
+  color: #374151;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 14px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.point-card:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .point-card__content {
+    padding: 10px 12px !important;
+  }
+}

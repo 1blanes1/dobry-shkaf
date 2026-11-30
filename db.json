@@ -4,13 +4,11 @@
       "id": "1",
       "name": "Добрый пункт",
       "address": "Екатеринбург, ул. Ленина, 10",
-      "description": "Принимаем одежду, обувь и аксессуары",
+      "description": "Принимаем взрослую одежду и обувь",
       "latitude": 56.8389,
       "longitude": 60.6057,
-      "categories": [
-        "clothes",
-        "shoes"
-      ],
+      "categories": ["adult-clothes", "shoes"],
+      "exchangeTypes": ["free", "points"],
       "workingHours": "Пн-Пт: 09:00-18:00",
       "phone": "+7 900 000-00-01"
     },
@@ -18,13 +16,11 @@
       "id": "2",
       "name": "Вторая жизнь",
       "address": "Екатеринбург, ул. Малышева, 25",
-      "description": "Принимаем детские вещи и игрушки",
+      "description": "Принимаем детскую одежду и игрушки",
       "latitude": 56.8395,
       "longitude": 60.612,
-      "categories": [
-        "children",
-        "toys"
-      ],
+      "categories": ["children-clothes", "toys"],
+      "exchangeTypes": ["free", "barter"],
       "workingHours": "Ежедневно: 10:00-20:00",
       "phone": "+7 900 000-00-02"
     },
@@ -32,13 +28,11 @@
       "id": "3",
       "name": "Экодом",
       "address": "Екатеринбург, ул. Восточная, 15",
-      "description": "Принимаем одежду и текстиль",
+      "description": "Принимаем взрослую одежду",
       "latitude": 56.832,
       "longitude": 60.625,
-      "categories": [
-        "clothes",
-        "textile"
-      ],
+      "categories": ["adult-clothes"],
+      "exchangeTypes": ["free", "points", "barter"],
       "workingHours": "Пн-Сб: 09:00-19:00",
       "phone": "+7 900 000-00-03"
     }
@@ -53,22 +47,6 @@
       "city": "Екатеринбург",
       "userId": "2",
       "createdAt": "2026-10-21T12:00:00.000Z"
-    },
-    {
-      "title": "Обувь 1",
-      "description": "Описание Обуви 1",
-      "category": "shoes",
-      "subcategory": "Спортивная обувь",
-      "size": "42",
-      "condition": "good",
-      "city": "Екатеринбург",
-      "exchangeType": "points",
-      "pointsCost": 50,
-      "images": [],
-      "userId": "1",
-      "status": "active",
-      "createdAt": "2026-11-24T17:10:15.531Z",
-      "id": "eonYTYk"
     },
     {
       "title": "Тестовая обувь",
@@ -216,6 +194,20 @@
       "status": "active",
       "createdAt": "2026-11-27T23:07:43.255Z",
       "id": "_ihPB4Q"
+    },
+    {
+      "title": "LEGO Star Wars",
+      "description": "Отдам конструктор LEGO Star Wars Сокол Тысячелетия - детализированная модель культового звездолёта из эпизода IX. 1351 деталь. Отличный подарок для мальчика.",
+      "category": "toys",
+      "subcategory": "Конструкторы, куклы и машинки",
+      "condition": "excellent",
+      "city": "Москва",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-28T01:55:45.400Z",
+      "id": "7wijMU5"
     }
   ],
   "users": [

@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Pagination } from '@mui/material';
 
@@ -15,14 +14,26 @@ interface ListingListProps {
 const PAGE_SIZE = 9;
 
 export function ListingList({ listings }: ListingListProps) {
-  const [currentPage, setCurrentPage] = useState(1);
+  // Отслеживаем состав и порядок объявлений.
+  const listingsKey = JSON.stringify(
+    listings.map((listing) => listing.id),
+  );
 
+  const [pagination, setPagination] = useState({
+    listingsKey,
+    currentPage: 1,
+  });
+
+  // При изменении списка сбрасываем текущую страницу.
+  if (pagination.listingsKey !== listingsKey) {
+    setPagination({
+      listingsKey,
+      currentPage: 1,
+    });
+  }
+
+  const currentPage = pagination.currentPage;
   const pageCount = Math.ceil(listings.length / PAGE_SIZE);
-
-  // При изменении результатов фильтрации возвращаемся на первую страницу.
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [listings]);
 
   const visibleListings = listings.slice(
     (currentPage - 1) * PAGE_SIZE,
@@ -42,7 +53,12 @@ export function ListingList({ listings }: ListingListProps) {
           <Pagination
             count={pageCount}
             page={currentPage}
-            onChange={(_, page) => setCurrentPage(page)}
+            onChange={(_, page) =>
+              setPagination((prev) => ({
+                ...prev,
+                currentPage: page,
+              }))
+            }
             siblingCount={1}
             boundaryCount={0}
             shape="rounded"

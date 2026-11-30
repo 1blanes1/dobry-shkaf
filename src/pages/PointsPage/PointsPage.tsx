@@ -1,12 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
 import { getPoints } from '../../entities/collection-point/api.ts';
+import type { PointExchangeType } from '../../entities/collection-point/types.ts';
+import { listingCategoryOptions } from '../../entities/listing/constants.ts';
+
 import { PointList } from '../../widgets/PointList/PointList.tsx';
+import { PointMap } from '../../widgets/PointMap/PointMap.tsx';
+
 import './PointsPage.css';
+
+const exchangeTypeOptions: {
+  value: PointExchangeType;
+  label: string;
+}[] = [
+  { value: 'free', label: 'Бесплатно' },
+  { value: 'points', label: 'За баллы' },
+  { value: 'barter', label: 'Обмен' },
+];
+
+const allCategoryValues = listingCategoryOptions.map(
+  (category) => category.value,
+);
+
+const allExchangeTypeValues = exchangeTypeOptions.map(
+  (option) => option.value,
+);
 
 export function PointsPage() {
   const {
-    data: points,
+    data: points = [],
     isPending,
     isError,
     error,
@@ -17,21 +41,104 @@ export function PointsPage() {
     queryFn: getPoints,
   });
 
+  // Поиск
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
 
-  const filteredPoints = (points ?? []).filter((point) => {
-    const query = searchQuery.trim().toLowerCase();
+  // Выбранные в интерфейсе категории
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    () => [...allCategoryValues],
+  );
 
-    const matchesSearch =
-      point.name.toLowerCase().includes(query) ||
-      point.address.toLowerCase().includes(query);
+  // Применённые категории
+  const [appliedCategories, setAppliedCategories] = useState<string[]>(
+    () => [...allCategoryValues],
+  );
+
+  // Выбранные в интерфейсе форматы обмена
+  const [selectedExchangeTypes, setSelectedExchangeTypes] = useState<
+    PointExchangeType[]
+  >(() => [...allExchangeTypeValues]);
+
+  // Применённые форматы обмена
+  const [appliedExchangeTypes, setAppliedExchangeTypes] = useState<
+    PointExchangeType[]
+  >(() => [...allExchangeTypeValues]);
+
+  // Проверка выбора всех категорий
+  const allCategoriesSelected =
+    allCategoryValues.length > 0 &&
+    allCategoryValues.every((category) =>
+      selectedCategories.includes(category),
+    );
+
+  // Проверка выбора всех форматов обмена
+  const allExchangeTypesSelected =
+    allExchangeTypeValues.length > 0 &&
+    allExchangeTypeValues.every((exchangeType) =>
+      selectedExchangeTypes.includes(exchangeType),
+    );
+
+  // Выбор или снятие всех категорий
+  const handleToggleAllCategories = () => {
+    setSelectedCategories(
+      allCategoriesSelected ? [] : [...allCategoryValues],
+    );
+  };
+
+  // Выбор или снятие всех форматов обмена
+  const handleToggleAllExchangeTypes = () => {
+    setSelectedExchangeTypes(
+      allExchangeTypesSelected ? [] : [...allExchangeTypeValues],
+    );
+  };
+
+  // Применение выбранных фильтров
+  const handleApplyFilters = () => {
+    setAppliedCategories([...selectedCategories]);
+    setAppliedExchangeTypes([...selectedExchangeTypes]);
+  };
+
+  // Сброс фильтров к исходному состоянию
+  const handleClearFilters = () => {
+    const categories = [...allCategoryValues];
+    const exchangeTypes = [...allExchangeTypeValues];
+
+    setSelectedCategories(categories);
+    setAppliedCategories(categories);
+
+    setSelectedExchangeTypes(exchangeTypes);
+    setAppliedExchangeTypes(exchangeTypes);
+  };
+
+  // Переключение между списком и картой
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('map');
+
+  // Фильтрация пунктов по применённым значениям
+  const filteredPoints = points.filter((point) => {
+    const searchValue = searchQuery.trim().toLowerCase();
+
+    const matchesSearch = [
+      point.city ?? '',
+      point.name,
+      point.address,
+    ]
+      .join(' ')
+      .toLowerCase()
+      .includes(searchValue);
 
     const matchesCategory =
-      selectedCategory === 'all' ||
-      point.categories?.includes(selectedCategory);
+      appliedCategories.length > 0 &&
+      (point.categories?.some((category) =>
+        appliedCategories.includes(category),
+      ) ?? false);
 
-    return matchesSearch && matchesCategory;
+    const matchesExchangeType =
+      appliedExchangeTypes.length > 0 &&
+      (point.exchangeTypes?.some((exchangeType) =>
+        appliedExchangeTypes.includes(exchangeType),
+      ) ?? false);
+
+    return matchesSearch && matchesCategory && matchesExchangeType;
   });
 
   // Состояние загрузки
@@ -75,7 +182,7 @@ export function PointsPage() {
     );
   }
 
-  // Состояние пустого списка
+  // Состояние пустого списка из API
   if (points.length === 0) {
     return (
       <section className="points-page">
@@ -88,57 +195,339 @@ export function PointsPage() {
     );
   }
 
-  // Успешная загрузка
+  // Основной интерфейс
   return (
     <section className="points-page">
-      <div className="points-page__header">
-        <div>
-          <h1>Пункты приёма</h1>
-          <p>Найди ближайшее место, куда можно передать вещи.</p>
+      <div className="points-page__layout">
+        <aside className="points-page__sidebar">
+          {/* Поиск по городу, названию и адресу */}
+          <div className="points-search">
+            <svg
+              className="points-search__icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <circle
+                cx="10.8"
+                cy="10.8"
+                r="6.8"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M16 16L21 21"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <input
+              id="points-search"
+              type="search"
+              placeholder="Введите город..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Поиск по городу, названию или адресу"
+            />
+          </div>
+
+          {/* Фильтры */}
+          <div className="points-page__filters">
+            <div className="points-page__sidebar-header">
+              <h2>Фильтры</h2>
+            </div>
+
+            {/* Категории вещей */}
+            <div className="points-filter">
+              <h3 className="points-filter__title">
+                Категории вещей
+              </h3>
+
+              <div className="points-filter__options">
+                <button
+                  type="button"
+                  className={`points-filter__option points-filter__option--all ${
+                    allCategoriesSelected
+                      ? 'points-filter__option--checked'
+                      : ''
+                  }`}
+                  aria-pressed={allCategoriesSelected}
+                  onClick={handleToggleAllCategories}
+                >
+                  <span
+                    className="points-filter__checkbox"
+                    aria-hidden="true"
+                  />
+                  <span>Все</span>
+                </button>
+
+                {listingCategoryOptions.map((category) => {
+                  const isChecked = selectedCategories.includes(
+                    category.value,
+                  );
+
+                  return (
+                    <label
+                      key={category.value}
+                      className={`points-filter__option ${
+                        isChecked ? 'points-filter__option--checked' : ''
+                      }`}
+                      htmlFor={`point-category-${category.value}`}
+                    >
+                      <input
+                        id={`point-category-${category.value}`}
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setSelectedCategories((current) =>
+                            current.includes(category.value)
+                              ? current.filter(
+                                  (item) => item !== category.value,
+                                )
+                              : [...current, category.value],
+                          );
+                        }}
+                      />
+
+                      <span
+                        className="points-filter__checkbox"
+                        aria-hidden="true"
+                      />
+
+                      <span>{category.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Формат обмена */}
+            <div className="points-filter">
+              <h3 className="points-filter__title">
+                Формат обмена
+              </h3>
+
+              <div className="points-filter__options">
+                <button
+                  type="button"
+                  className={`points-filter__option points-filter__option--all ${
+                    allExchangeTypesSelected
+                      ? 'points-filter__option--checked'
+                      : ''
+                  }`}
+                  aria-pressed={allExchangeTypesSelected}
+                  onClick={handleToggleAllExchangeTypes}
+                >
+                  <span
+                    className="points-filter__checkbox"
+                    aria-hidden="true"
+                  />
+                  <span>Все</span>
+                </button>
+
+                {exchangeTypeOptions.map((option) => {
+                  const isChecked = selectedExchangeTypes.includes(
+                    option.value,
+                  );
+
+                  return (
+                    <label
+                      key={option.value}
+                      className={`points-filter__option ${
+                        isChecked ? 'points-filter__option--checked' : ''
+                      }`}
+                      htmlFor={`point-exchange-${option.value}`}
+                    >
+                      <input
+                        id={`point-exchange-${option.value}`}
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setSelectedExchangeTypes((current) =>
+                            current.includes(option.value)
+                              ? current.filter(
+                                  (item) => item !== option.value,
+                                )
+                              : [...current, option.value],
+                          );
+                        }}
+                      />
+
+                      <span
+                        className="points-filter__checkbox"
+                        aria-hidden="true"
+                      />
+
+                      <span>{option.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Кнопки фильтров */}
+            <div className="points-filter__actions">
+              <button
+                type="button"
+                className="points-filter__button points-filter__button--primary"
+                onClick={handleApplyFilters}
+              >
+                Применить
+              </button>
+
+              <button
+                type="button"
+                className="points-filter__button points-filter__button--secondary"
+                onClick={handleClearFilters}
+              >
+                Очистить фильтр
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Основная область */}
+        <div className="points-page__results">
+          {/* Информационный блок */}
+          <div className="points-page__hero">
+            <div className="points-page__hero-content">
+              <span className="points-page__hero-label">
+                Сеть пунктов «Добрый шкаф»
+              </span>
+
+              <h1>Интерактивная карта приёма и обмена вещей</h1>
+            </div>
+
+            <Link
+              to="/listings/create"
+              className="points-page__hero-button"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7 8V6.5a5 5 0 0 1 10 0V8"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M5 8H19L20 21H4L5 8Z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M9 11V13M15 11V13"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              <span>Сдать вещи</span>
+            </Link>
+          </div>
+
+          {/* Переключатель вида */}
+          <div className="points-view-switch">
+            <button
+              type="button"
+              className={`points-view-switch__button ${
+                viewMode === 'map'
+                  ? 'points-view-switch__button--active'
+                  : ''
+              }`}
+              onClick={() => setViewMode('map')}
+            >
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3.5 6.5L9 4.25L15 6.25L20.5 4.25V18L15 20L9 18L3.5 20V6.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M9 4.25V18M15 6.25V20"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                />
+              </svg>
+
+              <span>Карта пунктов</span>
+            </button>
+
+            <button
+              type="button"
+              className={`points-view-switch__button ${
+                viewMode === 'list'
+                  ? 'points-view-switch__button--active'
+                  : ''
+              }`}
+              onClick={() => setViewMode('list')}
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 6.5H20M5 12H20M5 17.5H20"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              <span>Список пунктов</span>
+            </button>
+          </div>
+
+          {/* Заголовок результатов */}
+          {viewMode === 'list' && (
+            <div className="points-page__results-header">
+              <h2>Пункты рядом</h2>
+
+              <span className="points-count">
+                Найдено: {filteredPoints.length}
+              </span>
+            </div>
+          )}
+
+          {/* Результаты фильтрации */}
+          {filteredPoints.length > 0 ? (
+            viewMode === 'list' ? (
+              <PointList points={filteredPoints} />
+            ) : (
+              <PointMap points={filteredPoints} />
+            )
+          ) : (
+            <div className="points-status">
+              <p>По вашему запросу ничего не найдено.</p>
+            </div>
+          )}
         </div>
-
-        <span className="points-count">
-          Найдено: {filteredPoints.length}
-        </span>
       </div>
-
-      <div className="points-search">
-        <input
-          type="search"
-          placeholder="Поиск по названию или адресу..."
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          aria-label="Поиск пунктов приёма"
-        />
-      </div>
-
-      <div className="points-filter">
-        <label htmlFor="category-filter">
-          Категория вещей
-        </label>
-
-        <select
-          id="category-filter"
-          value={selectedCategory}
-          onChange={(event) => setSelectedCategory(event.target.value)}
-        >
-          <option value="all">Все категории</option>
-          <option value="clothes">Одежда</option>
-          <option value="shoes">Обувь</option>
-          <option value="children">Детские вещи</option>
-          <option value="toys">Игрушки</option>
-          <option value="textile">Текстиль</option>
-        </select>
-      </div>
-
-      {filteredPoints.length > 0 ? (
-        <PointList points={filteredPoints} />
-      ) : (
-        <div className="points-status">
-          <p>По вашему запросу ничего не найдено.</p>
-        </div>
-      )}
-      
     </section>
   );
 }

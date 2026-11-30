@@ -1,0 +1,229 @@
+
+/* ==============================
+   Контейнер карты
+============================== */
+
+.point-map {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 698px;
+  overflow: hidden;
+  border: none;
+  border-radius: 20px;
+  background: #c7c7c7;
+}
+
+.point-map__container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==============================
+   Карточка пункта
+============================== */
+
+.point-map__card {
+  position: absolute;
+  z-index: 1000;
+  top: 20px;
+  left: 20px;
+  box-sizing: border-box;
+  width: min(340px, calc(100% - 40px));
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+}
+
+.point-map__card h3 {
+  margin: 0 30px 14px 0;
+  color: #212121;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 25px;
+}
+
+.point-map__card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.point-map__card-content p {
+  margin: 0;
+  color: #475569;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.point-map__card-content strong {
+  color: #212121;
+  font-weight: 600;
+}
+
+.point-map__card-content a {
+  color: #00695c;
+  text-decoration: none;
+}
+
+.point-map__card-content a:hover {
+  text-decoration: underline;
+}
+
+/* Кнопка закрытия карточки */
+
+.point-map__card-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #475569;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.point-map__card-close:hover {
+  background: #e5e7eb;
+}
+
+/* ==============================
+   Ссылка «Открыть в Картах»
+============================== */
+
+.point-map__external-link {
+  position: absolute;
+  z-index: 1000;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #00695c;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.point-map__external-link:hover {
+  background: #f2ffc5;
+}
+
+/* ==============================
+   Загрузка и ошибки
+============================== */
+
+.point-map__overlay {
+  position: absolute;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: #f8fafb;
+  color: #475569;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.point-map__overlay p {
+  max-width: 480px;
+  margin: 0;
+}
+
+.point-map__overlay--error {
+  color: #dc2626;
+}
+
+.point-map__loader {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #00695c;
+  border-radius: 50%;
+  animation: point-map-spin 0.8s linear infinite;
+}
+
+@keyframes point-map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==============================
+   Нет координат
+============================== */
+
+.point-map__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 400px;
+  padding: 24px;
+  border: 1px dashed #b0bec5;
+  border-radius: 20px;
+  background: #f8fafb;
+  color: #64748b;
+  font-family: 'Gilroy', sans-serif;
+  text-align: center;
+}
+
+/* ==============================
+   Адаптивность
+============================== */
+
+@media (max-width: 800px) {
+  .point-map {
+    height: min(698px, 70vh);
+    min-height: 450px;
+  }
+}
+
+@media (max-width: 560px) {
+  .point-map {
+    height: 480px;
+    min-height: 400px;
+    border-radius: 16px;
+  }
+
+  .point-map__card {
+    top: 12px;
+    left: 12px;
+    width: calc(100% - 24px);
+    padding: 16px;
+  }
+
+  .point-map__external-link {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+  }
+}

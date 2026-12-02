@@ -1,75 +1,29 @@
-# React + TypeScript + Vite
+# Добрый Шкаф — фронтенд
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Сайт платформы «Добрый Шкаф»: обмен вещами между людьми, карта пунктов приёма, эко-баллы и экотрекер.
+Работает с бэкендом [dobry-shkaf-backend](https://github.com/Kirill-Sokolov-21/dobry-shkaf-backend)
+(Django, контракт API — `docs/openapi.yaml` в репозитории бэкенда).
 
-Currently, two official plugins are available:
+**Стек:** React 19, TypeScript, Vite, MUI, TanStack Query, React Hook Form + Zod, Axios, Яндекс Карты.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Что работает
 
-## React Compiler
+- Регистрация и вход по номеру телефона, профиль: эко-баллы, экотрекер, мои объявления и обмены.
+- Каталог объявлений с фильтрами и поиском, карточка объявления.
+- Создание, редактирование и удаление объявления с фото (до 5 штук); новое объявление уходит на проверку.
+- Обмен без брони: «Хочу забрать» → стороны договариваются → каждая подтверждает передачу в профиле;
+  когда подтвердили оба, начисляются баллы и экоэффект.
+- Пункты приёма: карта, список, фильтры по категориям и формату обмена, карточка пункта.
+- Модерация для администратора: одобрить, отклонить с причиной или заблокировать объявление.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the ESLint configuration
+Нужен запущенный бэкенд (`docker compose up -d` в репозитории бэкенда) и Node.js 20+.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cp .env.example .env.local   # адрес API и ключ Яндекс Карт
+npm ci
+npm run dev                  # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Сборка для хостинга: `npm run build` → папка `dist/`.

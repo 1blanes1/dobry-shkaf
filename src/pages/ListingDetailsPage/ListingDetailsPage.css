@@ -82,6 +82,25 @@
   text-align: center;
 }
 
+.listing-details__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.listing-details__take {
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid #d7eadc;
+  border-radius: 16px;
+  background: #f3f8f5;
+}
+
+.listing-details__owner {
+  margin: 0 0 12px;
+}
+
 .listing-details__section {
   margin-top: 24px;
 }

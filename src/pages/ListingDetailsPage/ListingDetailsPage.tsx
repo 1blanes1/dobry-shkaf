@@ -23,6 +23,10 @@ import {
 } from '../../entities/listing/api.ts';
 
 import { getListingCategoryLabel, getListingConditionLabel} from '../../entities/listing/constants.ts';
+import type { ListingStatus } from '../../entities/listing/types.ts';
+import { startExchange } from '../../entities/exchange/api.ts';
+import { useAuth } from '../../entities/session/AuthProvider.tsx';
+import { getErrorMessage } from '../../shared/api/http.ts';
 
 import './ListingDetailsPage.css';
 
@@ -33,14 +37,30 @@ const exchangeTypeLabels: Record<string, string> = {
   barter: 'Прямой обмен',
 };
 
+// Что видит владелец, пока объявление не опубликовано
+const ownerStatusNotes: Partial<Record<ListingStatus, { severity: 'info' | 'warning' | 'success' | 'error'; text: string }>> = {
+  draft: { severity: 'info', text: 'Это черновик — его видите только вы.' },
+  pending: { severity: 'info', text: 'Объявление на проверке у модератора. После одобрения оно появится в каталоге.' },
+  rejected: { severity: 'warning', text: 'Объявление отклонено модератором. Исправьте его и сохраните — оно снова уйдёт на проверку.' },
+  blocked: { severity: 'error', text: 'Объявление заблокировано модератором.' },
+  completed: { severity: 'success', text: 'Вещь отдана — обмен завершён.' },
+};
+
 export function ListingDetailsPage() {
   const { id } = useParams<{ id: string }>();
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  const exchangeMutation = useMutation({
+    mutationFn: () => startExchange(id!),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['my-exchanges'] }),
+  });
 
   const {
     data: listing,
@@ -58,6 +78,10 @@ export function ListingDetailsPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ['listings'],
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ['my-listings'],
       });
 
       queryClient.removeQueries({
@@ -86,9 +110,9 @@ export function ListingDetailsPage() {
     );
   }
 
-  // Временный тестовый пользователь до подключения авторизации
-  const currentUserId = '1';
-  const isOwner = listing.userId === currentUserId;
+  const isOwner = Boolean(user) && listing.userId === String(user?.id);
+  const statusNote = isOwner && listing.status ? ownerStatusNotes[listing.status] : undefined;
+  const canTake = !isOwner && listing.status === 'active';
 
   const images = listing.images ?? [];
 
@@ -106,19 +130,25 @@ export function ListingDetailsPage() {
 
       <h1>{listing.title}</h1>
 
-      {isOwner && (
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 16,
-          }}
-        >
+      {statusNote && (
+        <Alert severity={statusNote.severity} sx={{ mb: 2 }}>
+          {statusNote.text}
+          {listing.rejectionReason && (
+            <>
+              <br />
+              Причина: {listing.rejectionReason}
+            </>
+          )}
+        </Alert>
+      )}
+
+      {isOwner && listing.status !== 'completed' && (
+        <div className="listing-details__actions">
           <Button
             component={Link}
             to={`/listings/${listing.id}/edit`}
             variant="contained"
+            disabled={listing.status === 'blocked'}
           >
             Редактировать
           </Button>
@@ -130,6 +160,52 @@ export function ListingDetailsPage() {
           >
             Удалить объявление
           </Button>
+        </div>
+      )}
+
+      {canTake && (
+        <div className="listing-details__take">
+          {listing.ownerName && (
+            <p className="listing-details__owner">
+              Отдаёт: <strong>{listing.ownerName}</strong>
+            </p>
+          )}
+
+          {exchangeMutation.isSuccess ? (
+            <Alert severity="success">
+              Заявка отправлена владельцу. Договоритесь о передаче, а после
+              встречи подтвердите её в <Link to="/profile">профиле</Link> —
+              обмен завершится, когда подтвердите вы оба.
+            </Alert>
+          ) : user ? (
+            <Button
+              variant="contained"
+              size="large"
+              disabled={exchangeMutation.isPending}
+              onClick={() => exchangeMutation.mutate()}
+            >
+              {exchangeMutation.isPending
+                ? 'Отправляем...'
+                : listing.exchangeType === 'points'
+                  ? `Хочу забрать за ${listing.pointsCost} баллов`
+                  : 'Хочу забрать'}
+            </Button>
+          ) : (
+            <Button
+              component={Link}
+              to={`/login?next=${encodeURIComponent(`/listings/${listing.id}`)}`}
+              variant="contained"
+              size="large"
+            >
+              Войдите, чтобы забрать вещь
+            </Button>
+          )}
+
+          {exchangeMutation.isError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {getErrorMessage(exchangeMutation.error)}
+            </Alert>
+          )}
         </div>
       )}
 
@@ -177,10 +253,12 @@ export function ListingDetailsPage() {
 
       <p>{listing.description}</p>
 
-      <div className="listing-details__section">
-        <h2>Категория</h2>
-        <p>{getListingCategoryLabel(listing.category)}</p>
-      </div>
+      {listing.category && (
+        <div className="listing-details__section">
+          <h2>Категория</h2>
+          <p>{getListingCategoryLabel(listing.category)}</p>
+        </div>
+      )}
 
       {listing.subcategory && (
         <div className="listing-details__section">
@@ -215,10 +293,12 @@ export function ListingDetailsPage() {
         <p>{getListingConditionLabel(listing.condition)}</p>
       </div>
 
-      <div className="listing-details__section">
-        <h2>Город</h2>
-        <p>{listing.city}</p>
-      </div>
+      {listing.city && (
+        <div className="listing-details__section">
+          <h2>Город</h2>
+          <p>{listing.city}</p>
+        </div>
+      )}
 
       <div className="listing-details__section">
         <h2>Дата публикации</h2>

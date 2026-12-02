@@ -191,21 +191,11 @@ export function PointMap({ points }: PointMapProps) {
 
   const firstPoint = pointsWithCoordinates[0];
 
+  // Если выбранный пункт исчез из результатов фильтрации, find вернёт undefined
+  // и карточка закроется сама — отдельно сбрасывать состояние не нужно
   const selectedPoint = pointsWithCoordinates.find(
     (point) => point.id === selectedPointId,
   );
-
-  // Закрываем карточку, если выбранный пункт исчез из результатов фильтрации
-  useEffect(() => {
-    if (
-      selectedPointId &&
-      !pointsWithCoordinates.some(
-        (point) => point.id === selectedPointId,
-      )
-    ) {
-      setSelectedPointId(null);
-    }
-  }, [pointsWithCoordinates, selectedPointId]);
 
   // Инициализация карты и маркеров
   useEffect(() => {
@@ -338,7 +328,7 @@ export function PointMap({ points }: PointMapProps) {
   const linkPoint = selectedPoint ?? firstPoint;
 
   const yandexMapsLink = `https://yandex.ru/maps/?text=${encodeURIComponent(
-    `${linkPoint.name}, ${linkPoint.address}`,
+    `${linkPoint.name}, ${linkPoint.city ? `${linkPoint.city}, ` : ''}${linkPoint.address}`,
   )}`;
 
   return (
@@ -398,7 +388,10 @@ export function PointMap({ points }: PointMapProps) {
 
           <div className="point-map__card-content">
             <p>
-              <strong>Адрес:</strong> {selectedPoint.address}
+              <strong>Адрес:</strong>{' '}
+              {selectedPoint.city
+                ? `${selectedPoint.city}, ${selectedPoint.address}`
+                : selectedPoint.address}
             </p>
 
             {selectedPoint.description && (

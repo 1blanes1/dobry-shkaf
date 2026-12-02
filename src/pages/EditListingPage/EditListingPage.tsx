@@ -25,6 +25,7 @@ import {
 } from '../../entities/listing/api.ts';
 
 import type { Listing, UpdateListingDto } from '../../entities/listing/types.ts';
+import { getErrorMessage } from '../../shared/api/http.ts';
 
 import {
   listingCategoryOptions,
@@ -123,6 +124,10 @@ function EditListingForm({ listing }: EditListingFormProps) {
         queryKey: ['listing', listing.id],
       });
 
+      await queryClient.invalidateQueries({
+        queryKey: ['my-listings'],
+      });
+
       navigate(`/listings/${listing.id}`);
     },
   });
@@ -133,7 +138,7 @@ function EditListingForm({ listing }: EditListingFormProps) {
       description: data.description,
       category: data.category,
       subcategory: data.subcategory || undefined,
-      size: data.size || undefined,
+      size: data.size ?? '',
       condition: data.condition,
       city: data.city,
       exchangeType: data.exchangeType,
@@ -338,9 +343,16 @@ function EditListingForm({ listing }: EditListingFormProps) {
             </Typography>
           </Box>
 
+          <Alert severity="info">
+            После сохранения объявление снова уйдёт на проверку модератору.
+          </Alert>
+
           {updateMutation.isError && (
             <Alert severity="error">
-              Не удалось сохранить изменения. Попробуйте ещё раз.
+              {getErrorMessage(
+                updateMutation.error,
+                'Не удалось сохранить изменения. Попробуйте ещё раз.',
+              )}
             </Alert>
           )}
 

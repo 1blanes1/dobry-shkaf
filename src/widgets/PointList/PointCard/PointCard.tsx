@@ -29,7 +29,7 @@ export function PointCard({ point }: PointCardProps) {
 
         <div className="point-card__info">
           <Typography className="point-card__value">
-            {point.address}
+            {point.city ? `${point.city}, ${point.address}` : point.address}
           </Typography>
 
           {point.workingHours && (

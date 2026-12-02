@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 
 import { createListing, uploadListingImages, } from '../../entities/listing/api.ts';
+import { getErrorMessage } from '../../shared/api/http.ts';
 
 import {
   listingCategoryOptions,
@@ -45,20 +46,24 @@ export function CreateListingPage() {
       return createListing({
         ...data,
         subcategory: data.subcategory || undefined,
-        size: data.size || undefined,
+        size: data.size ?? '',
         images,
         pointsCost:
           data.exchangeType === 'points'
             ? Number(data.pointsCost)
             : undefined,
-        userId: '1',
-        status: 'active',
+        // Новое объявление сразу уходит на проверку модератору
+        status: 'pending',
       });
     },
 
     onSuccess: async (newListing) => {
       await queryClient.invalidateQueries({
         queryKey: ['listings'],
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ['my-listings'],
       });
 
       navigate(`/listings/${newListing.id}`);
@@ -211,6 +216,7 @@ export function CreateListingPage() {
           <TextField
             select
             label="Формат передачи"
+            defaultValue="free"
             fullWidth
             {...register('exchangeType')}
             error={Boolean(errors.exchangeType)}
@@ -253,12 +259,16 @@ export function CreateListingPage() {
           />
 
           <Alert severity="info">
-            Пока объявление будет опубликовано от тестового пользователя.
+            После публикации объявление проверит модератор — обычно это
+            недолго. Статус можно посмотреть в профиле.
           </Alert>
 
           {createListingMutation.isError && (
             <Alert severity="error">
-              Не удалось создать объявление. Попробуйте ещё раз.
+              {getErrorMessage(
+                createListingMutation.error,
+                'Не удалось создать объявление. Попробуйте ещё раз.',
+              )}
             </Alert>
           )}
 

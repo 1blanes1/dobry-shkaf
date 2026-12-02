@@ -123,11 +123,11 @@ export function ListingCard({ listing }: ListingCardProps) {
       <div className="listing-card__footer">
         <div className="listing-card__author">
           <div className="listing-card__avatar">
-            П
+            {(listing.ownerName ?? 'Участник').slice(0, 1).toUpperCase()}
           </div>
 
           <span className="listing-card__author-name">
-            Участник
+            {listing.ownerName ?? 'Участник'}
           </span>
         </div>
 

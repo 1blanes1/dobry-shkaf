@@ -2,15 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 
 import { getPointById } from '../../entities/collection-point/api.ts';
+import { getListingCategoryLabel } from '../../entities/listing/constants.ts';
 import './PointDetailsPage.css';
-
-const categoryLabels: Record<string, string> = {
-  clothes: 'Одежда',
-  shoes: 'Обувь',
-  children: 'Детские вещи',
-  toys: 'Игрушки',
-  textile: 'Текстиль',
-};
 
 export function PointDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -60,7 +53,7 @@ export function PointDetailsPage() {
 
         <div className="point-details__section">
           <h2>Адрес</h2>
-          <p>{point.address}</p>
+          <p>{point.city ? `${point.city}, ${point.address}` : point.address}</p>
         </div>
 
         <div className="point-details__section">
@@ -70,7 +63,7 @@ export function PointDetailsPage() {
             <ul>
               {point.categories.map((category) => (
                 <li key={category}>
-                  {categoryLabels[category] ?? category}
+                  {getListingCategoryLabel(category)}
                 </li>
               ))}
             </ul>

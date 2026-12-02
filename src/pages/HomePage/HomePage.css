@@ -1,0 +1,128 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.home-hero {
+  padding: clamp(28px, 6vw, 64px);
+  border-radius: 28px;
+  background: linear-gradient(135deg, #1b5e38 0%, #237547 55%, #3d9b62 100%);
+  color: #ffffff;
+}
+
+.home-hero__content {
+  max-width: 640px;
+}
+
+.home-hero__badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.home-hero h1 {
+  margin-bottom: 16px;
+  font-size: clamp(30px, 5vw, 48px);
+}
+
+.home-hero p {
+  margin: 0 0 28px;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero__primary {
+  background: #ffffff !important;
+  color: #1b5e38 !important;
+}
+
+.home-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.home-step {
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.home-step__number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #dff4e5;
+  color: #237547;
+  font-weight: 700;
+}
+
+.home-step h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.home-step p {
+  margin: 0;
+  color: #6b7280;
+}
+
+.home-latest__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.home-latest__heading h2 {
+  margin: 0;
+}
+
+.home-latest__heading a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-latest__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.home-points {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  border-radius: 24px;
+  background: #dff4e5;
+}
+
+.home-points h2 {
+  margin: 0 0 6px;
+}
+
+.home-points p {
+  margin: 0;
+  color: #374151;
+}

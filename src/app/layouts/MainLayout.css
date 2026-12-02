@@ -61,6 +61,86 @@
   font-weight: 600;
 }
 
+.app-navigation {
+  flex: 1;
+  justify-content: center;
+}
+
+.app-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.app-account__profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  color: #1f2937;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.app-account__profile:hover,
+.app-account__profile.active {
+  background: #f3f4f6;
+}
+
+.app-account__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #237547;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.app-account__name {
+  font-weight: 600;
+}
+
+.app-account__points {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dff4e5;
+  color: #237547;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-account__logout {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #6b7280;
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-account__logout:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.app-account__login {
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #237547;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-account__login:hover {
+  background: #1b5e38;
+}
+
 .app-content {
   flex: 1;
   width: 100%;
@@ -78,6 +158,12 @@
   font-size: 14px;
 }
 
+@media (max-width: 1100px) {
+  .app-account__name {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .app-header {
     min-height: 80px;
@@ -89,6 +175,7 @@
 
   .app-navigation {
     width: 100%;
+    justify-content: flex-start;
   }
 
   .app-navigation__link {

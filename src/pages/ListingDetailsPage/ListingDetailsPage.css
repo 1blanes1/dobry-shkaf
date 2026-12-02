@@ -101,6 +101,18 @@
   margin: 0 0 12px;
 }
 
+.listing-details__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.listing-details__hint {
+  margin: 12px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
 .listing-details__section {
   margin-top: 24px;
 }

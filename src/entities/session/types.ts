@@ -10,6 +10,16 @@ export interface User {
   address: string;
   role: UserRole;
   points_balance: number;
+  /** Пункты, где пользователь волонтёр или организатор */
+  memberships: Membership[];
+}
+
+export type TeamRole = 'volunteer' | 'organizer';
+
+export interface Membership {
+  point_id: number;
+  point_name: string;
+  role: TeamRole;
 }
 
 export interface AuthResult {

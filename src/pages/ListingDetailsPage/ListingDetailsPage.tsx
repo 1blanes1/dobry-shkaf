@@ -25,6 +25,7 @@ import {
 import { getListingCategoryLabel, getListingConditionLabel} from '../../entities/listing/constants.ts';
 import type { ListingStatus } from '../../entities/listing/types.ts';
 import { startExchange } from '../../entities/exchange/api.ts';
+import { startChat } from '../../entities/chat/api.ts';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
 import { getErrorMessage } from '../../shared/api/http.ts';
 
@@ -60,6 +61,14 @@ export function ListingDetailsPage() {
     mutationFn: () => startExchange(id!),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ['my-exchanges'] }),
+  });
+
+  const chatMutation = useMutation({
+    mutationFn: () => startChat(id!),
+    onSuccess: async (chat) => {
+      await queryClient.invalidateQueries({ queryKey: ['chats'] });
+      navigate(`/chats/${chat.id}`);
+    },
   });
 
   const {
@@ -178,18 +187,28 @@ export function ListingDetailsPage() {
               обмен завершится, когда подтвердите вы оба.
             </Alert>
           ) : user ? (
-            <Button
-              variant="contained"
-              size="large"
-              disabled={exchangeMutation.isPending}
-              onClick={() => exchangeMutation.mutate()}
-            >
-              {exchangeMutation.isPending
-                ? 'Отправляем...'
-                : listing.exchangeType === 'points'
-                  ? `Хочу забрать за ${listing.pointsCost} баллов`
-                  : 'Хочу забрать'}
-            </Button>
+            <div className="listing-details__buttons">
+              <Button
+                variant="contained"
+                size="large"
+                disabled={exchangeMutation.isPending}
+                onClick={() => exchangeMutation.mutate()}
+              >
+                {exchangeMutation.isPending
+                  ? 'Отправляем...'
+                  : listing.exchangeType === 'points'
+                    ? `Хочу забрать за ${listing.pointsCost} баллов`
+                    : 'Хочу забрать'}
+              </Button>
+              <Button
+                variant="outlined"
+                size="large"
+                disabled={chatMutation.isPending}
+                onClick={() => chatMutation.mutate()}
+              >
+                Написать владельцу
+              </Button>
+            </div>
           ) : (
             <Button
               component={Link}
@@ -201,10 +220,27 @@ export function ListingDetailsPage() {
             </Button>
           )}
 
-          {exchangeMutation.isError && (
+          {exchangeMutation.isSuccess && (
+            <Button
+              variant="outlined"
+              sx={{ mt: 2 }}
+              disabled={chatMutation.isPending}
+              onClick={() => chatMutation.mutate()}
+            >
+              Написать владельцу
+            </Button>
+          )}
+
+          {(exchangeMutation.error ?? chatMutation.error) && (
             <Alert severity="error" sx={{ mt: 2 }}>
-              {getErrorMessage(exchangeMutation.error)}
+              {getErrorMessage(exchangeMutation.error ?? chatMutation.error)}
             </Alert>
+          )}
+
+          {listing.exchangeType === 'points' && !exchangeMutation.isSuccess && (
+            <p className="listing-details__hint">
+              Баллы спишутся, когда вы оба подтвердите передачу вещи в профиле.
+            </p>
           )}
         </div>
       )}

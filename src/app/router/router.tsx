@@ -13,6 +13,8 @@ import { LoginPage } from '../../pages/AuthPage/LoginPage.tsx';
 import { RegisterPage } from '../../pages/AuthPage/RegisterPage.tsx';
 import { ProfilePage } from '../../pages/ProfilePage/ProfilePage.tsx';
 import { ModerationPage } from '../../pages/ModerationPage/ModerationPage.tsx';
+import { ChatsPage } from '../../pages/ChatsPage/ChatsPage.tsx';
+import { PointWorkPage } from '../../pages/PointWorkPage/PointWorkPage.tsx';
 import { NotFoundPage } from '../../pages/NotFoundPage/NotFoundPage.tsx';
 
 export const router = createBrowserRouter([
@@ -69,6 +71,30 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <ProfilePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'chats',
+        element: (
+          <RequireAuth>
+            <ChatsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'chats/:id',
+        element: (
+          <RequireAuth>
+            <ChatsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'my-point',
+        element: (
+          <RequireAuth>
+            <PointWorkPage />
           </RequireAuth>
         ),
       },

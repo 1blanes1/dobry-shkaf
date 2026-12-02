@@ -44,6 +44,18 @@ export function MainLayout() {
             </NavLink>
           ))}
 
+          {user && (
+            <NavLink to="/chats" className={navLinkClass}>
+              Сообщения
+            </NavLink>
+          )}
+
+          {user && (user.memberships.length > 0 || user.role === 'admin') && (
+            <NavLink to="/my-point" className={navLinkClass}>
+              Мой пункт
+            </NavLink>
+          )}
+
           {user?.role === 'admin' && (
             <NavLink to="/moderation" className={navLinkClass}>
               Модерация

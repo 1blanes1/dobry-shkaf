@@ -1,107 +1,671 @@
+
+/* Основная страница */
+
 .listing-details {
+  width: min(1340px, 100%);
+  margin: 24px auto 48px;
+  color: #000000;
+}
+
+/* Хлебные крошки */
+
+.listing-details__breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+
   width: 100%;
+  min-width: 0;
+  height: 20px;
+
+  overflow: hidden;
+
+  color: #757575;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
-.listing-details__back {
-  display: inline-block;
-  margin-bottom: 24px;
+.listing-details__breadcrumbs a,
+.listing-details__breadcrumbs span {
+  flex-shrink: 0;
+}
+
+.listing-details__breadcrumbs a {
+  color: #757575;
   text-decoration: none;
-  font-weight: 600;
 }
 
-.listing-details__back:hover {
-  text-decoration: underline;
+.listing-details__breadcrumbs a:hover {
+  color: #00695c;
 }
+
+.listing-details__breadcrumbs-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Основная сетка */
+
+.listing-details__main {
+  display: grid;
+  grid-template-columns: minmax(0, 823fr) minmax(0, 401fr);
+  align-items: start;
+  gap: clamp(32px, 8vw, 116px);
+
+  width: 100%;
+  margin-top: 30px;
+}
+
+/* Галерея */
 
 .listing-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+
   width: 100%;
-  max-width: 760px;
-  margin: 24px 0;
+  min-width: 0;
 }
+
+/* Главное изображение */
 
 .listing-gallery__main {
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 100%;
-  height: 420px;
+  aspect-ratio: 823 / 474;
+  min-height: 300px;
+  max-height: 474px;
+
   overflow: hidden;
   border-radius: 12px;
-  background: #f3f4f6;
+  background: #f3f3f3;
 }
 
 .listing-gallery__main img {
+  display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: contain;
 }
 
-.listing-gallery__thumbnails {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.listing-gallery__thumbnail {
-  width: 90px;
-  height: 75px;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  background: #f3f4f6;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.listing-gallery__thumbnail--active {
-  border-color: #237547;
-}
-
-.listing-gallery__thumbnail:focus-visible {
-  outline: 2px solid #237547;
-  outline-offset: 3px;
-}
-
-.listing-gallery__thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+/* Заглушка для отсутствующих фотографий */
 
 .listing-gallery__empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 200px;
-  border: 1px dashed #d1d5db;
-  border-radius: 12px;
-  background: #f9fafb;
-  color: #6b7280;
+
+  width: 100%;
+  height: 100%;
+
+  color: #78909c;
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 15px;
   text-align: center;
 }
 
-.listing-details__section {
-  margin-top: 24px;
+/* Миниатюры */
+
+.listing-gallery__thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+
+  width: 100%;
 }
 
-.listing-details__section h2 {
-  margin-bottom: 8px;
-  font-size: 18px;
+.listing-gallery__thumbnail {
+  box-sizing: border-box;
+
+  width: 92px;
+  height: 92px;
+  padding: 0;
+
+  overflow: hidden;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  background: #f3f3f3;
+
+  cursor: pointer;
+  transition: border-color 0.2s;
 }
 
-.listing-details__section p {
-  margin-top: 0;
+.listing-gallery__thumbnail--active {
+  border-color: #00695c;
 }
 
-@media (max-width: 640px) {
+.listing-gallery__thumbnail:hover {
+  border-color: #00695c;
+}
+
+.listing-gallery__thumbnail:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: 3px;
+}
+
+.listing-gallery__thumbnail img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+/* Правая информационная панель */
+
+.listing-details__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Заголовок и избранное */
+
+.listing-details__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 40px;
+}
+
+.listing-details__title-row h1 {
+  min-width: 0;
+  margin: 0;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+/* Кнопка избранного */
+
+.listing-details__favorite {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgb(255 255 255 / 80%);
+  color: #000000;
+
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.listing-details__favorite:hover {
+  background: #f2ffc5;
+}
+
+.listing-details__favorite--active {
+  color: #00695c;
+}
+
+/* Формат передачи */
+
+.listing-details__price {
+  color: #00695c;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 41px;
+}
+
+/* Характеристики */
+
+.listing-details__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  padding: 14px 16px;
+
+  box-sizing: border-box;
+
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.listing-details__fact {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.listing-details__fact span {
+  flex-shrink: 0;
+  color: #757575;
+}
+
+.listing-details__fact strong {
+  color: #212121;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Действия владельца */
+
+.listing-details__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+
+  width: 100%;
+}
+
+.listing-details__actions .MuiButton-root {
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+
+  border-radius: 20px;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.listing-details__edit-button.MuiButton-root {
+  border-color: #e8e7e7;
+  background: #e8e7e7;
+  color: #212121;
+}
+
+.listing-details__edit-button.MuiButton-root:hover {
+  border-color: #d6d5d5;
+  background: #d6d5d5;
+}
+
+.listing-details__delete-button.MuiButton-root {
+  background: #00695c;
+  color: #ffffff;
+}
+
+.listing-details__delete-button.MuiButton-root:hover {
+  background: #00574d;
+}
+
+/* Автор объявления */
+
+.listing-details__author {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px;
+
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.listing-details__author-avatar {
+  display: flex;
+  flex: 0 0 50px;
+  align-items: center;
+  justify-content: center;
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 20px;
+  background: #f2ffc5;
+  color: #00695c;
+
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.listing-details__author-info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  font-family: Gilroy, Arial, sans-serif;
+}
+
+.listing-details__author-info span {
+  color: #757575;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.listing-details__author-info strong {
+  color: #000000;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.listing-details__author-listings {
+  flex-shrink: 0;
+
+  color: #00695c;
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.listing-details__author-listings:hover {
+  text-decoration: underline;
+}
+
+/* Местоположение */
+
+.listing-details__location {
+  width: min(823px, 100%);
+  margin-top: 70px;
+}
+
+.listing-details__location h2,
+.listing-details__description h2 {
+  margin: 0 0 20px;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 41px;
+}
+
+.listing-details__location-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.listing-details__location-content p {
+  margin: 0;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 27px;
+}
+
+.listing-details__location-content a {
+  color: #00695c;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 27px;
+  text-decoration: none;
+}
+
+.listing-details__location-content a:hover {
+  text-decoration: underline;
+}
+
+/* Описание */
+
+.listing-details__description {
+  width: min(823px, 100%);
+  margin-top: 54px;
+}
+
+.listing-details__description h2 {
+  margin-bottom: 20px;
+}
+
+.listing-details__description p {
+  margin: 0;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 27px;
+
+  overflow-wrap: anywhere;
+}
+
+/* Адаптивность */
+
+@media (max-width: 1100px) {
+  .listing-details__main {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 32px;
+  }
+
+  .listing-details__title-row h1 {
+    font-size: 21px;
+    line-height: 28px;
+  }
+
+  .listing-details__actions {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .listing-details {
+    margin-top: 8px;
+  }
+
+  .listing-details__breadcrumbs {
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .listing-details__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 24px;
+  }
+
   .listing-gallery__main {
-    height: 280px;
+    min-height: 240px;
+  }
+
+  .listing-details__sidebar {
+    max-width: none;
+  }
+
+  .listing-details__location {
+    margin-top: 40px;
+  }
+
+  .listing-details__description {
+    margin-top: 36px;
+  }
+
+  .listing-details__location h2,
+  .listing-details__description h2 {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .listing-details__location-content p,
+  .listing-details__location-content a,
+  .listing-details__description p {
+    font-size: 17px;
+    line-height: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .listing-gallery__main {
+    min-height: 210px;
+  }
+
+  .listing-gallery__thumbnails {
+    justify-content: flex-start;
+    gap: 10px;
   }
 
   .listing-gallery__thumbnail {
-    width: 72px;
-    height: 65px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .listing-details__title-row h1 {
+    font-size: 20px;
+    line-height: 27px;
+  }
+
+  .listing-details__price {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .listing-details__actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .listing-details__actions .MuiButton-root {
+    font-size: 12px;
+  }
+}
+
+/* Связь с продавцом */
+
+.listing-details__contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.listing-details__contact h2 {
+  margin: 0;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 27px;
+}
+
+/* Поле сообщения */
+
+.listing-details__message-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  box-sizing: border-box;
+  width: 100%;
+  height: 45px;
+  padding: 10px 30px;
+
+  border-radius: 20px;
+  background: #e8e7e7;
+}
+
+.listing-details__message-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #000000;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.listing-details__message-field input::placeholder {
+  color: #757575;
+  opacity: 1;
+}
+
+/* Кнопка отправки */
+
+.listing-details__message-field button {
+  display: flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  height: 20px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #00695c;
+
+  cursor: not-allowed;
+}
+
+/* Пояснение */
+
+.listing-details__contact-hint {
+  margin: -12px 0 0;
+
+  color: #757575;
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+@media (max-width: 760px) {
+  .listing-details__contact h2 {
+    font-size: 18px;
+    line-height: 25px;
+  }
+
+  .listing-details__message-field {
+    padding: 10px 20px;
   }
 }

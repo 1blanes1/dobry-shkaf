@@ -66,7 +66,7 @@
   width: 100%;
   max-width: none;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 16px 24px;
   box-sizing: border-box;
 }
 
@@ -97,6 +97,6 @@
   }
 
   .app-content {
-    padding: 24px 16px;
+    padding: 16px 16px;
   }
 }

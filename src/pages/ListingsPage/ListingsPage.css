@@ -3,15 +3,12 @@
 
 .listings-page {
   display: grid;
-  grid-template-columns: 360px minmax(0, 940px);
-  column-gap: 40px;
+  grid-template-columns: 360px minmax(0, 1fr);
+  column-gap: 25px;
   align-items: start;
 
-  width: min(1340px, calc(100vw - 48px));
-
-  margin-top: -9px;
-  margin-left: 50%;
-  transform: translateX(-50%);
+  width: min(1600px, 100%);
+  margin: 8px auto 48px;
 }
 
 .visually-hidden {
@@ -324,7 +321,7 @@
   .listings-page {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 24px;
-    margin-top: 0;
+    margin-top: 8px;
   }
 
   .listings-sidebar {

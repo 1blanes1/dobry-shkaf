@@ -25,6 +25,7 @@ export interface Listing {
   pointsCost?: number;
   status?: ListingStatus;
   city: string;
+  collectionPointId?: string;
   userId: string;
   createdAt: string;
   updatedAt?: string;
@@ -42,6 +43,7 @@ export interface CreateListingDto {
   pointsCost?: number;
   status?: 'draft' | 'active';
   city: string;
+  collectionPointId?: string;
   userId: string;
 }
 

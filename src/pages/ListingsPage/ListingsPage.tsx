@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 
@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@mui/material';
 
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { getListings } from '../../entities/listing/api.ts';
 
@@ -19,6 +19,8 @@ import {
   getListingSubcategoryOptions,
   listingConditionOptions,
 } from '../../entities/listing/constants.ts';
+
+import { CreateListingPage } from '../CreateListingPage/CreateListingPage.tsx';
 
 import { ListingList } from '../../widgets/ListingList/ListingList.tsx';
 
@@ -51,6 +53,28 @@ const initialFilters: ListingFilters = {
 };
 
 export function ListingsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+
+  // Сохраняем ID автора для фильтрации при первом открытии
+  const [authorId] = useState<string | null>(
+    () => searchParams.get('userId'),
+  );
+
+  // Удаляем userId из адресной строки после его получения
+  useEffect(() => {
+    if (!searchParams.has('userId')) {
+      return;
+    }
+
+    const nextSearchParams = new URLSearchParams(searchParams);
+
+    nextSearchParams.delete('userId');
+
+    setSearchParams(nextSearchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const {
     data: listings,
     isPending,
@@ -145,8 +169,11 @@ export function ListingsPage() {
       appliedFilters.exchangeType === 'all' ||
       (listing.exchangeType ?? 'free') ===
         appliedFilters.exchangeType;
+    const matchesAuthor =
+      !authorId || listing.userId === authorId;
 
     return (
+      matchesAuthor &&
       matchesSearch &&
       matchesCategory &&
       matchesSubcategory &&
@@ -358,9 +385,8 @@ export function ListingsPage() {
           </span>
 
           <Button
-            component={Link}
-            to="/listings/create"
             variant="contained"
+            onClick={() => setIsCreateDialogOpen(true)}
           >
             Создать объявление
           </Button>
@@ -389,6 +415,11 @@ export function ListingsPage() {
             <p>По вашему запросу ничего не найдено.</p>
           ))}
       </div>
+
+      <CreateListingPage
+        open={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+      />
     </section>
   );
 }

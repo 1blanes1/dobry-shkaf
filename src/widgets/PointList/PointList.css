@@ -1,8 +1,26 @@
+
 .points-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 80px;
+  row-gap: 27px;
 
   width: 100%;
+  max-width: 954px;
   min-width: 0;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .points-list {
+    column-gap: 24px;
+    row-gap: 20px;
+  }
+}
+
+@media (max-width: 650px) {
+  .points-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }

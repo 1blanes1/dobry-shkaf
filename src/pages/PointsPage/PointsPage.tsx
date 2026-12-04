@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+import { CreateListingPage } from '../CreateListingPage/CreateListingPage.tsx';
 
 import { getPoints } from '../../entities/collection-point/api.ts';
 import type { PointExchangeType } from '../../entities/collection-point/types.ts';
@@ -29,6 +31,30 @@ const allExchangeTypeValues = exchangeTypeOptions.map(
 );
 
 export function PointsPage() {
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+
+  const [pointIdFromUrl, setPointIdFromUrl] = useState<string | null>(
+    () => searchParams.get('pointId'),
+  );
+
+  // Удаляем pointId из адресной строки после его сохранения в состоянии
+  useEffect(() => {
+    if (!searchParams.has('pointId')) {
+      return;
+    }
+
+    const nextSearchParams = new URLSearchParams(searchParams);
+
+    nextSearchParams.delete('pointId');
+
+    setSearchParams(nextSearchParams, {
+      replace: true,
+    });
+  }, [searchParams, setSearchParams]);
+
   const {
     data: points = [],
     isPending,
@@ -96,6 +122,8 @@ export function PointsPage() {
   const handleApplyFilters = () => {
     setAppliedCategories([...selectedCategories]);
     setAppliedExchangeTypes([...selectedExchangeTypes]);
+
+    clearPointIdFromUrl();
   };
 
   // Сброс фильтров к исходному состоянию
@@ -108,38 +136,100 @@ export function PointsPage() {
 
     setSelectedExchangeTypes(exchangeTypes);
     setAppliedExchangeTypes(exchangeTypes);
+
+    clearPointIdFromUrl();
   };
 
   // Переключение между списком и картой
   const [viewMode, setViewMode] = useState<'list' | 'map'>('map');
 
-  // Фильтрация пунктов по применённым значениям
-  const filteredPoints = points.filter((point) => {
-    const searchValue = searchQuery.trim().toLowerCase();
+  // Пункт, который нужно открыть на карте
+  const [pointToOpenId, setPointToOpenId] = useState<string | null>(
+    () => pointIdFromUrl,
+  );
 
-    const matchesSearch = [
-      point.city ?? '',
-      point.name,
-      point.address,
-    ]
-      .join(' ')
-      .toLowerCase()
-      .includes(searchValue);
+  // Открытие выбранного пункта на карте
+  const handleOpenPointOnMap = (pointId: string) => {
+    setPointToOpenId(pointId);
+    setViewMode('map');
+  };
 
-    const matchesCategory =
-      appliedCategories.length > 0 &&
-      (point.categories?.some((category) =>
-        appliedCategories.includes(category),
-      ) ?? false);
+  // Сбрасываем ID после того, как карта обработала выбор
+  const handleInitialSelectionHandled = useCallback(() => {
+    setPointToOpenId(null);
+  }, []);
 
-    const matchesExchangeType =
-      appliedExchangeTypes.length > 0 &&
-      (point.exchangeTypes?.some((exchangeType) =>
-        appliedExchangeTypes.includes(exchangeType),
-      ) ?? false);
+  // Сбрасываем выбранный пункт и удаляем его ID из URL
+  function clearPointIdFromUrl() {
+    setPointToOpenId(null);
+    setPointIdFromUrl(null)
 
-    return matchesSearch && matchesCategory && matchesExchangeType;
-  });
+    if (!searchParams.has('pointId')) {
+      return;
+    }
+
+    const nextSearchParams = new URLSearchParams(searchParams);
+
+    nextSearchParams.delete('pointId');
+
+    setSearchParams(nextSearchParams, {
+      replace: true,
+    });
+  }
+
+  const filteredPoints = useMemo(() => {
+    const matchingPoints = points.filter((point) => {
+      const searchValue = searchQuery.trim().toLowerCase();
+
+      const matchesSearch = [
+        point.city ?? '',
+        point.name,
+        point.address,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(searchValue);
+
+      const matchesCategory =
+        appliedCategories.length > 0 &&
+        (point.categories?.some((category) =>
+          appliedCategories.includes(category),
+        ) ?? false);
+
+      const matchesExchangeType =
+        appliedExchangeTypes.length > 0 &&
+        (point.exchangeTypes?.some((exchangeType) =>
+          appliedExchangeTypes.includes(exchangeType),
+        ) ?? false);
+
+      return matchesSearch && matchesCategory && matchesExchangeType;
+    });
+
+    // При переходе из объявления принудительно добавляем
+    // связанный пункт, даже если его скрывают фильтры.
+    if (pointIdFromUrl) {
+      const requestedPoint = points.find(
+        (point) => String(point.id) === pointIdFromUrl,
+      );
+
+      if (
+        requestedPoint &&
+        !matchingPoints.some(
+          (point) => point.id === requestedPoint.id,
+        )
+      ) {
+        return [requestedPoint, ...matchingPoints];
+      }
+    }
+
+    return matchingPoints;
+  }, [
+    points,
+    searchQuery,
+    appliedCategories,
+    appliedExchangeTypes,
+    pointIdFromUrl,
+  ]);
 
   // Состояние загрузки
   if (isPending) {
@@ -403,9 +493,10 @@ export function PointsPage() {
               <h1>Интерактивная карта приёма и обмена вещей</h1>
             </div>
 
-            <Link
-              to="/listings/create"
+            <button
+              type="button"
               className="points-page__hero-button"
+              onClick={() => setIsCreateDialogOpen(true)}
             >
               <svg
                 width="24"
@@ -436,7 +527,7 @@ export function PointsPage() {
               </svg>
 
               <span>Сдать вещи</span>
-            </Link>
+            </button>
           </div>
 
           {/* Переключатель вида */}
@@ -517,9 +608,16 @@ export function PointsPage() {
           {/* Результаты фильтрации */}
           {filteredPoints.length > 0 ? (
             viewMode === 'list' ? (
-              <PointList points={filteredPoints} />
+              <PointList
+                points={filteredPoints}
+                onPointSelect={handleOpenPointOnMap}
+              />
             ) : (
-              <PointMap points={filteredPoints} />
+              <PointMap
+                points={filteredPoints}
+                initialSelectedPointId={pointToOpenId ?? pointIdFromUrl}
+                onInitialSelectionHandled={handleInitialSelectionHandled}
+              />
             )
           ) : (
             <div className="points-status">
@@ -528,6 +626,10 @@ export function PointsPage() {
           )}
         </div>
       </div>
+      <CreateListingPage
+        open={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+      />
     </section>
   );
 }

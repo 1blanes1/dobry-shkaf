@@ -12,4 +12,5 @@ export interface CollectionPoint {
   exchangeTypes?: PointExchangeType[];
   workingHours?: string;
   phone?: string;
+  email?: string;
 }

@@ -1,12 +1,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { CollectionPoint } from '../../entities/collection-point/types.ts';
+import type { CollectionPoint, PointExchangeType } from '../../entities/collection-point/types.ts';
+import { listingCategoryOptions } from '../../entities/listing/constants.ts';
 
 import './PointMap.css';
 
 interface PointMapProps {
   points: CollectionPoint[];
+  initialSelectedPointId: string | null;
+  onInitialSelectionHandled: () => void;
 }
 
 type PointWithCoordinates = CollectionPoint & {
@@ -28,8 +31,29 @@ interface YandexGeoObjects {
   add(object: YandexPlacemark): void;
 }
 
+interface YandexProjection {
+  toGlobalPixels(
+    coordinates: Coordinates,
+    zoom: number,
+  ): number[];
+}
+
+interface YandexOptionManager {
+  get(name: string): unknown;
+}
+
+interface YandexMapContainer {
+  getSize(): number[];
+}
+
 interface YandexMap {
   geoObjects: YandexGeoObjects;
+  events: YandexEventManager;
+  options: YandexOptionManager;
+  container: YandexMapContainer;
+
+  getGlobalPixelCenter(): number[];
+  getZoom(): number;
 
   setCenter(
     center: Coordinates,
@@ -171,8 +195,129 @@ const markerIcon = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
   </svg>
 `)}`;
 
-export function PointMap({ points }: PointMapProps) {
+const exchangeTypeLabels: Record<PointExchangeType, string> = {
+  free: 'Бесплатно',
+  points: 'Баллы',
+  barter: 'Обмен',
+};
+
+interface ExpandableInfoRowProps {
+  label?: string;
+  value: string;
+  maxLines: 1 | 2;
+  variant?: 'normal' | 'highlight';
+  href?: string;
+}
+
+function ExpandableInfoRow({
+  label,
+  value,
+  maxLines,
+  variant = 'normal',
+  href,
+}: ExpandableInfoRowProps) {
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  // Проверяем, помещается ли текст в отведённое место
+  useEffect(() => {
+    const element = textRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const checkOverflow = () => {
+      setIsOverflowing(
+        element.scrollHeight > element.clientHeight + 1 ||
+        element.scrollWidth > element.clientWidth + 1,
+      );
+    };
+
+    checkOverflow();
+
+    const observer = new ResizeObserver(checkOverflow);
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [value, label, maxLines]);
+
+  const content = (
+    <>
+      {label && <strong>{label}</strong>}
+      {label && ' '}
+      {href ? (
+        <a href={href}>{value}</a>
+      ) : (
+        value
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className={`point-map__card-info-row point-map__card-info-row--${variant} point-map__card-info-row--${maxLines}-lines`}
+    >
+      <span
+        ref={textRef}
+        className="point-map__card-info-text"
+        style={{ WebkitLineClamp: maxLines }}
+      >
+        {content}
+      </span>
+
+      {isOverflowing && (
+        <button
+          type="button"
+          className="point-map__card-info-toggle"
+          aria-expanded={isExpanded}
+          onClick={() => setIsExpanded((current) => !current)}
+        >
+          {isExpanded ? 'Свернуть' : 'Ещё'}
+        </button>
+      )}
+
+      {isExpanded && (
+        <div className="point-map__card-info-popover">
+          <div className="point-map__card-info-popover-content">
+            {content}
+          </div>
+
+          <button
+            type="button"
+            className="point-map__card-info-popover-close"
+            onClick={() => setIsExpanded(false)}
+            aria-label="Закрыть полный текст"
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+export function PointMap({
+  points,
+  initialSelectedPointId,
+  onInitialSelectionHandled,
+}: PointMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
+
+  // Текущий выбранный пункт
+  const selectedPointRef = useRef<PointWithCoordinates | null>(null);
+
+  // Запоминаем первоначальный выбор до завершения инициализации карты
+  const initialSelectedPointIdRef = useRef(initialSelectedPointId);
+
+  // Положение карточки относительно контейнера карты
+  const [cardPosition, setCardPosition] = useState<{
+    left: number;
+    top: number;
+  } | null>(null);
 
   const [mapStatus, setMapStatus] = useState<MapStatus>(
     apiKey ? 'loading' : 'missing-key',
@@ -180,9 +325,10 @@ export function PointMap({ points }: PointMapProps) {
 
   const [mapError, setMapError] = useState('');
 
-  const [selectedPointId, setSelectedPointId] = useState<string | null>(
-    null,
-  );
+  const [selection, setSelection] = useState<{
+    pointId: string;
+    points: PointWithCoordinates[];
+  } | null>(null);
 
   const pointsWithCoordinates = useMemo(
     () => points.filter(hasCoordinates),
@@ -191,21 +337,25 @@ export function PointMap({ points }: PointMapProps) {
 
   const firstPoint = pointsWithCoordinates[0];
 
-  const selectedPoint = pointsWithCoordinates.find(
-    (point) => point.id === selectedPointId,
-  );
+  // Выбор действителен только для текущего набора пунктов.
+  const selectedPointId =
+    selection?.points === pointsWithCoordinates
+      ? selection.pointId
+      : null;
 
-  // Закрываем карточку, если выбранный пункт исчез из результатов фильтрации
-  useEffect(() => {
-    if (
-      selectedPointId &&
-      !pointsWithCoordinates.some(
+  const selectedPoint = selectedPointId
+    ? pointsWithCoordinates.find(
         (point) => point.id === selectedPointId,
       )
-    ) {
-      setSelectedPointId(null);
+    : undefined;
+
+  // Сбрасываем ссылку на выбранный пункт,
+  // если изменился набор результатов фильтрации.
+  useEffect(() => {
+    if (selection && selection.points !== pointsWithCoordinates) {
+      selectedPointRef.current = null;
     }
-  }, [pointsWithCoordinates, selectedPointId]);
+  }, [selection, pointsWithCoordinates]);
 
   // Инициализация карты и маркеров
   useEffect(() => {
@@ -264,6 +414,86 @@ export function PointMap({ points }: PointMapProps) {
 
         map = new maps.Map(mapContainerRef.current, mapState);
 
+        // Позиционирование карточки непосредственно под маркером
+        const updateCardPosition = () => {
+          const selected = selectedPointRef.current;
+
+          if (!selected || !map) {
+            return;
+          }
+
+          const zoom = map.getZoom();
+
+          const projection = map.options.get(
+            'projection',
+          ) as YandexProjection;
+
+          if (!projection) {
+            return;
+          }
+
+          // Географические координаты маркера переводим
+          // в глобальные пиксельные координаты карты
+          const pointPixels = projection.toGlobalPixels(
+            [selected.latitude, selected.longitude],
+            zoom,
+          );
+
+          const centerPixels = map.getGlobalPixelCenter();
+          const mapSize = map.container.getSize();
+
+          const markerX =
+            pointPixels[0] - centerPixels[0] + mapSize[0] / 2;
+
+          const markerY =
+            pointPixels[1] - centerPixels[1] + mapSize[1] / 2;
+
+          // Ограничиваем положение карточки по горизонтали
+          const cardWidth = Math.min(466, mapSize[0] - 24);
+
+          const minLeft = 12 + cardWidth / 2;
+          const maxLeft = mapSize[0] - 12 - cardWidth / 2;
+
+          const left = Math.min(
+            Math.max(markerX, minLeft),
+            maxLeft,
+          );
+
+          setCardPosition({
+            left,
+            top: markerY + 18,
+          });
+        };
+
+        // Проверяем, нужно ли открыть пункт, выбранный в списке
+        const requestedPointId = initialSelectedPointIdRef.current;
+
+        const requestedPoint = requestedPointId
+          ? pointsWithCoordinates.find(
+              (point) => point.id === requestedPointId,
+            )
+          : undefined;
+
+        // Первоначальный выбор обрабатывается только один раз
+        if (requestedPointId) {
+          initialSelectedPointIdRef.current = null;
+        }
+
+        // Закрепляем выбранный пункт за информационной карточкой
+        if (requestedPoint) {
+          selectedPointRef.current = requestedPoint;
+
+          setSelection({
+            pointId: requestedPoint.id,
+            points: pointsWithCoordinates,
+          });
+        }
+
+        // Обновляем положение карточки при движении карты,
+        // масштабировании и изменении размеров контейнера
+        map.events.add('boundschange', updateCardPosition);
+        map.events.add('sizechange', updateCardPosition);
+
         // Создаём маркеры всех пунктов
         pointsWithCoordinates.forEach((point) => {
           const coordinates: Coordinates = [
@@ -292,11 +522,20 @@ export function PointMap({ points }: PointMapProps) {
               return;
             }
 
-            setSelectedPointId(point.id);
+            // Закрепляем карточку за выбранным пунктом
+            selectedPointRef.current = point;
 
-            map?.setCenter(coordinates, 15, {
-              duration: 300,
+            setSelection({
+              pointId: point.id,
+              points: pointsWithCoordinates,
             });
+
+            // Сбрасываем старую позицию карточки.
+            setCardPosition(null);
+
+            // Рассчитываем положение карточки под маркером
+            // без перемещения камеры.
+            window.requestAnimationFrame(updateCardPosition);
           });
 
           map?.geoObjects.add(placemark);
@@ -304,6 +543,16 @@ export function PointMap({ points }: PointMapProps) {
 
         if (!cancelled) {
           setMapStatus('ready');
+
+          // Сообщаем странице, что первоначальный выбор обработан
+          if (requestedPointId) {
+            onInitialSelectionHandled();
+          }
+
+          // Открываем карточку под выбранным маркером
+          if (requestedPoint) {
+            window.requestAnimationFrame(updateCardPosition);
+          }
         }
       } catch (error) {
         if (!cancelled) {
@@ -318,13 +567,17 @@ export function PointMap({ points }: PointMapProps) {
       }
     };
 
-    void initializeMap();
-
-    return () => {
-      cancelled = true;
-      map?.destroy();
-    };
-  }, [firstPoint, pointsWithCoordinates]);
+        void initializeMap();
+        
+        return () => {
+          cancelled = true;
+          map?.destroy();
+        };
+      }, [
+        firstPoint,
+        pointsWithCoordinates,
+        onInitialSelectionHandled,
+      ]);
 
   // Если координат нет
   if (!firstPoint) {
@@ -335,11 +588,30 @@ export function PointMap({ points }: PointMapProps) {
     );
   }
 
-  const linkPoint = selectedPoint ?? firstPoint;
+  const selectedExchangeLabel =
+    selectedPoint?.exchangeTypes?.length
+      ? selectedPoint.exchangeTypes
+          .map((type) => exchangeTypeLabels[type])
+          .join(' / ')
+      : 'Не указан';
 
-  const yandexMapsLink = `https://yandex.ru/maps/?text=${encodeURIComponent(
-    `${linkPoint.name}, ${linkPoint.address}`,
-  )}`;
+  const selectedCategoryLabel =
+    selectedPoint?.categories?.length
+      ? selectedPoint.categories
+          .map(
+            (value) =>
+              listingCategoryOptions.find(
+                (category) => category.value === value,
+              )?.label ?? value,
+          )
+          .join(', ')
+      : 'Не указаны';
+
+  const yandexMapsLink = selectedPoint
+    ? `https://yandex.ru/maps/?text=${encodeURIComponent(
+        `${selectedPoint.name}, ${selectedPoint.address}`,
+      )}`
+    : '';
 
   return (
     <div className="point-map">
@@ -379,61 +651,111 @@ export function PointMap({ points }: PointMapProps) {
       )}
 
       {/* Карточка выбранного пункта */}
-      {selectedPoint && mapStatus === 'ready' && (
+      {selectedPoint && cardPosition && mapStatus === 'ready' && (
         <div
           className="point-map__card"
           role="dialog"
           aria-label={`Информация о пункте ${selectedPoint.name}`}
+          style={{
+            left: `${cardPosition.left}px`,
+            top: `${cardPosition.top}px`,
+          }}
         >
-          <button
-            type="button"
-            className="point-map__card-close"
-            aria-label="Закрыть карточку"
-            onClick={() => setSelectedPointId(null)}
-          >
-            ×
-          </button>
+          {/* Заголовок и закрытие */}
+          <div className="point-map__card-header">
+            <h3>{selectedPoint.name}</h3>
 
-          <h3>{selectedPoint.name}</h3>
-
-          <div className="point-map__card-content">
-            <p>
-              <strong>Адрес:</strong> {selectedPoint.address}
-            </p>
-
-            {selectedPoint.description && (
-              <p>{selectedPoint.description}</p>
-            )}
-
-            {selectedPoint.workingHours && (
-              <p>
-                <strong>График работы:</strong>{' '}
-                {selectedPoint.workingHours}
-              </p>
-            )}
-
-            {selectedPoint.phone && (
-              <p>
-                <strong>Телефон:</strong>{' '}
-                <a href={`tel:${selectedPoint.phone}`}>
-                  {selectedPoint.phone}
-                </a>
-              </p>
-            )}
+            <button
+              type="button"
+              className="point-map__card-close"
+              aria-label="Закрыть карточку"
+              onClick={() => {
+                selectedPointRef.current = null;
+                setSelection(null);
+                setCardPosition(null);
+              }}
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 6L18 18M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
           </div>
-        </div>
-      )}
 
-      {/* Переход в Яндекс Карты */}
-      {mapStatus === 'ready' && (
-        <a
-          className="point-map__external-link"
-          href={yandexMapsLink}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Открыть в Картах
-        </a>
+          {/* Информация о пункте */}
+          <div className="point-map__card-details">
+            {/* Левая колонка */}
+            <div className="point-map__card-column">
+              <ExpandableInfoRow
+                label="Формат:"
+                value={selectedExchangeLabel}
+                maxLines={2}
+                variant="highlight"
+              />
+
+              <ExpandableInfoRow
+                value={selectedPoint.address}
+                maxLines={1}
+              />
+
+              {selectedPoint.phone && (
+                <ExpandableInfoRow
+                  label="Контакты:"
+                  value={selectedPoint.phone}
+                  href={`tel:${selectedPoint.phone}`}
+                  maxLines={2}
+                />
+              )}
+            </div>
+
+            {/* Правая колонка */}
+            <div className="point-map__card-column">
+              <ExpandableInfoRow
+                label="Категория вещей:"
+                value={selectedCategoryLabel}
+                maxLines={2}
+                variant="highlight"
+              />
+
+              {selectedPoint.workingHours && (
+                <ExpandableInfoRow
+                  value={selectedPoint.workingHours}
+                  maxLines={1}
+                />
+              )}
+
+              {selectedPoint.email && (
+                <ExpandableInfoRow
+                  label="Email:"
+                  value={selectedPoint.email}
+                  maxLines={2}
+                  href={`mailto:${selectedPoint.email}`}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Кнопка перехода в Яндекс Карты */}
+          <a
+            className="point-map__card-button"
+            href={yandexMapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Открыть в Картах
+          </a>
+        </div>
       )}
     </div>
   );

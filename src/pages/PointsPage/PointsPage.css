@@ -4,13 +4,13 @@
 ============================== */
 
 .points-page {
-  width: min(1340px, calc(100% - 48px));
-  margin: 20px auto 48px;
+  width: min(1600px, 100%);
+  margin: 8px auto 48px;
 }
 
 .points-page__layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 955px);
+  grid-template-columns: 360px minmax(0, 1fr);
   gap: 25px;
   align-items: start;
 }
@@ -442,6 +442,7 @@
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.2s;
+  cursor: pointer;
 }
 
 .points-page__hero-button svg {
@@ -633,7 +634,7 @@
 @media (max-width: 800px) {
   .points-page {
     width: min(100% - 32px, 600px);
-    margin-top: 16px;
+    margin-top: 8px;
   }
 
   .points-page__layout {

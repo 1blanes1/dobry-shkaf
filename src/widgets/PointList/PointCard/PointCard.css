@@ -1,17 +1,17 @@
+
 .point-card {
-  display: block;
+  position: relative;
   width: 100%;
   min-width: 0;
-  min-height: 90px;
+  height: 148px;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible !important;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e8eeeb;
   border-radius: 20px;
 
   background: #ffffff;
-  color: inherit;
-  text-decoration: none;
+  color: #212121;
 
   transition:
     border-color 0.2s ease,
@@ -20,66 +20,423 @@
 }
 
 .point-card:hover {
-  border-color: #00695c;
+  border-color: #b8d8ce;
   box-shadow: 0 4px 16px rgb(0 105 92 / 8%);
   transform: translateY(-2px);
 }
 
-.point-card__content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+.point-card__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 
+  display: block;
   width: 100%;
-  min-height: 90px;
-  box-sizing: border-box;
+  height: 100%;
+  padding: 0;
 
-  padding: 10px 15px !important;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
+/* Содержимое карточки */
+.point-card__content {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+
+  padding: 20px;
+
+  pointer-events: none;
+}
+
+/* Заголовок */
 .point-card__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+}
+
+.point-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  width: 173px;
   min-width: 0;
 }
 
 .point-card__title {
+  margin: 0 !important;
+
+  --point-card-text-color: #212121;
+  color: #212121;
+
+  font-family: 'Gilroy', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 24px !important;
+}
+
+.point-card__exchange {
+  margin: 0 !important;
+
+  --point-card-text-color: #00695c;
+  color: #00695c;
+
+  font-family: 'Gilroy', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+}
+
+/* Универсальный обрезаемый текст */
+.point-card__expandable {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  width: 100%;
+  min-width: 0;
+
+  pointer-events: none;
+}
+
+.point-card__expandable--1-lines {
+  align-items: baseline;
+}
+
+.point-card__title .point-card__expandable {
+  align-items: baseline;
+}
+
+.point-card__expandable-text {
+  display: block;
+  flex: 1 1 auto;
+
+  min-width: 0;
   overflow: hidden;
 
-  color: #212121;
-  font-size: 16px !important;
-  font-weight: 500 !important;
-  line-height: 19px !important;
-  text-overflow: ellipsis;
+  color: inherit;
+}
+
+/* Однострочный текст */
+.point-card__expandable-text--1-lines {
+  overflow: hidden;
+  text-overflow: clip;
   white-space: nowrap;
+}
+
+/* Двухстрочный текст */
+.point-card__expandable-text--2-lines {
+  display: block;
+
+  max-height: 32px;
+  overflow: hidden;
+
+  line-height: 16px;
+  white-space: normal;
+}
+
+/* Отдельное многоточие */
+.point-card__expandable-ellipsis {
+  flex: 0 0 auto;
+
+  color: #00695c;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+.point-card__title .point-card__expandable-ellipsis {
+  line-height: 24px;
+}
+
+/* Кнопка «Ещё» */
+.point-card__expandable-toggle {
+  flex: 0 0 auto;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #00695c;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.point-card__expandable-toggle:hover {
+  color: #004d40;
+  text-decoration: underline;
+}
+
+/* Всплывающее окно */
+.point-card__expandable-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+
+  display: block;
+
+  width: max-content;
+  max-width: min(280px, calc(100vw - 48px));
+  box-sizing: border-box;
+
+  padding: 12px 36px 12px 12px;
+
+  border: 1px solid #e8eeeb;
+  border-radius: 12px;
+
+  background: #ffffff;
+  color: #212121;
+
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  pointer-events: auto;
+}
+
+.point-card__expandable-popover-text {
+  display: block;
+}
+
+.point-card__expandable-close {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+  height: 22px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #6b7280;
+
+  font-size: 20px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.point-card__expandable-close:hover {
+  color: #212121;
+}
+
+/* Статус */
+.point-card__status {
+  display: flex;
+  flex: 0 0 87px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  margin-top: 3px;
+
+  width: 87px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+
+  border-radius: 54px;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.point-card__status--open {
+  background: #e9ffef;
+  color: #409261;
+}
+
+.point-card__status--closed {
+  background: #fff1ea;
+  color: #fb7b3c;
+}
+
+.point-card__status-dot {
+  flex: 0 0 6px;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Адрес и график работы */
+.point-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  width: 100%;
+  min-width: 0;
+  height: 63px;
 }
 
 .point-card__info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: flex-start;
+  gap: 9px;
+
+  width: 133px;
   min-width: 0;
+  height: 63px;
+  overflow: visible;
 }
 
 .point-card__value {
-  overflow: hidden;
+  margin: 0 !important;
+  overflow: visible;
 
-  color: #374151;
-  font-size: 12px !important;
+  --point-card-text-color: #212121;
+  color: #212121;
+
+  font-family: 'Gilroy', sans-serif !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
-  line-height: 14px !important;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 16px !important;
 }
 
-.point-card:focus-visible {
+.point-card__address {
+  display: flex;
+  align-items: flex-start;
+
+  width: 100%;
+  min-height: 16px;
+  height: auto;
+  box-sizing: border-box;
+}
+
+.point-card__address > .point-card__expandable {
+  height: auto;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.point-card__working-hours {
+  display: block;
+}
+
+/* Избранное */
+.point-card__favorite {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #f3f6f4;
+  color: #00695c;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.point-card__favorite:hover {
+  background: #e2f2eb;
+  transform: scale(1.05);
+}
+
+.point-card__favorite--active {
+  background: #00695c;
+  color: #ffffff;
+}
+
+.point-card__favorite--active:hover {
+  background: #00574d;
+}
+
+.point-card__favorite:focus-visible {
   outline: 2px solid #00695c;
   outline-offset: 3px;
 }
 
+.point-card__link:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+
+.point-card:focus-within {
+  z-index: 5;
+}
+
 @media (max-width: 480px) {
   .point-card__content {
-    padding: 10px 12px !important;
+    padding: 16px;
+  }
+
+  .point-card__favorite {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .point-card__heading {
+    width: min(173px, 100%);
   }
 }

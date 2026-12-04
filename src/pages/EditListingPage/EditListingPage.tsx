@@ -32,6 +32,8 @@ import {
   listingConditionOptions,
 } from '../../entities/listing/constants.ts';
 
+import { getPoints } from '../../entities/collection-point/api.ts';
+
 import {
   listingSchema,
   type ListingFormInput,
@@ -76,6 +78,15 @@ function EditListingForm({ listing }: EditListingFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+    const {
+      data: points = [],
+      isPending: isPointsPending,
+      isError: isPointsError,
+    } = useQuery({
+      queryKey: ['collection-points'],
+      queryFn: getPoints,
+    });
+
   const {
     register,
     handleSubmit,
@@ -92,6 +103,7 @@ function EditListingForm({ listing }: EditListingFormProps) {
       size: listing.size ?? '',
       condition: listing.condition,
       city: listing.city,
+      collectionPointId: listing.collectionPointId ?? '',
       exchangeType: listing.exchangeType ?? 'free',
       pointsCost: listing.pointsCost?.toString() ?? '',
     },
@@ -136,6 +148,7 @@ function EditListingForm({ listing }: EditListingFormProps) {
       size: data.size || undefined,
       condition: data.condition,
       city: data.city,
+      collectionPointId: data.collectionPointId || undefined,
       exchangeType: data.exchangeType,
       pointsCost:
         data.exchangeType === 'points'
@@ -258,12 +271,70 @@ function EditListingForm({ listing }: EditListingFormProps) {
             helperText={errors.size?.message || 'Необязательно'}
           />
 
-          <TextField
-            label="Город"
-            fullWidth
-            {...register('city')}
-            error={Boolean(errors.city)}
-            helperText={errors.city?.message}
+          <Controller
+            name="city"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="Город"
+                fullWidth
+                error={Boolean(errors.city)}
+                helperText={errors.city?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="collectionPointId"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                select
+                name={field.name}
+                value={field.value ?? ''}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                label="Пункт приёма"
+                fullWidth
+                onChange={(event) => {
+                  const pointId = String(event.target.value);
+
+                  field.onChange(pointId);
+
+                  const selectedPoint = points.find(
+                    (point) => String(point.id) === pointId,
+                  );
+
+                  const city = selectedPoint?.city?.trim();
+
+                  if (city) {
+                    setValue('city', city, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }
+                }}
+                helperText={
+                  isPointsPending
+                    ? 'Загружаем пункты приёма...'
+                    : isPointsError
+                      ? 'Не удалось загрузить список пунктов'
+                      : 'Необязательно. Выбери пункт, в котором находится вещь.'
+                }
+                disabled={isPointsPending || isPointsError}
+              >
+                <MenuItem value="">
+                  Не выбран
+                </MenuItem>
+
+                {points.map((point) => (
+                  <MenuItem key={point.id} value={point.id}>
+                    {point.name} — {point.address}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
           />
 
           <Controller

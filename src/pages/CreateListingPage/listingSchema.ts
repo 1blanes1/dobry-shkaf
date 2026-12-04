@@ -44,6 +44,8 @@ export const listingSchema = z
       .string()
       .trim()
       .min(2, 'Укажите город'),
+      
+    collectionPointId: z.string().optional(),
 
     exchangeType: z.enum(['free', 'points', 'barter']),
 

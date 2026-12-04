@@ -42,11 +42,6 @@ export async function uploadListingImages(
   const response = await http.post<UploadImagesResponse>(
     '/uploads',
     formData,
-    {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    },
   );
 
   if (

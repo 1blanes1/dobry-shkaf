@@ -3,38 +3,62 @@
     {
       "id": "1",
       "name": "Добрый пункт",
+      "city": "Екатеринбург",
       "address": "Екатеринбург, ул. Ленина, 10",
       "description": "Принимаем взрослую одежду и обувь",
       "latitude": 56.8389,
       "longitude": 60.6057,
-      "categories": ["adult-clothes", "shoes"],
-      "exchangeTypes": ["free", "points"],
+      "categories": [
+        "adult-clothes",
+        "shoes"
+      ],
+      "exchangeTypes": [
+        "free",
+        "points"
+      ],
       "workingHours": "Пн-Пт: 09:00-18:00",
-      "phone": "+7 900 000-00-01"
+      "phone": "+7 900 000-00-01",
+      "email": "dobry-punkt@example.com"
     },
     {
       "id": "2",
       "name": "Вторая жизнь",
+      "city": "Екатеринбург",
       "address": "Екатеринбург, ул. Малышева, 25",
       "description": "Принимаем детскую одежду и игрушки",
       "latitude": 56.8395,
       "longitude": 60.612,
-      "categories": ["children-clothes", "toys"],
-      "exchangeTypes": ["free", "barter"],
+      "categories": [
+        "children-clothes",
+        "toys"
+      ],
+      "exchangeTypes": [
+        "free",
+        "barter"
+      ],
       "workingHours": "Ежедневно: 10:00-20:00",
-      "phone": "+7 900 000-00-02"
+      "phone": "+7 900 000-00-02",
+      "email": "vtoraya-zhizn@example.com"
     },
     {
       "id": "3",
       "name": "Экодом",
+      "city": "Екатеринбург",
       "address": "Екатеринбург, ул. Восточная, 15",
       "description": "Принимаем взрослую одежду",
       "latitude": 56.832,
       "longitude": 60.625,
-      "categories": ["adult-clothes"],
-      "exchangeTypes": ["free", "points", "barter"],
+      "categories": [
+        "adult-clothes"
+      ],
+      "exchangeTypes": [
+        "free",
+        "points",
+        "barter"
+      ],
       "workingHours": "Пн-Сб: 09:00-19:00",
-      "phone": "+7 900 000-00-03"
+      "phone": "+7 900 000-00-03",
+      "email": "ekodom@example.com"
     }
   ],
   "listings": [
@@ -62,7 +86,8 @@
       "userId": "1",
       "status": "active",
       "createdAt": "2026-11-24T20:43:01.211Z",
-      "id": "67WoRZ6"
+      "id": "67WoRZ6",
+      "collectionPointId": "1"
     },
     {
       "title": "Комбинезон для мальчика",
@@ -70,14 +95,15 @@
       "category": "children-clothes",
       "subcategory": "Детская одежда (2-6 лет)",
       "size": "98-56",
-      "condition": "new",
+      "condition": "new-with-tag",
       "city": "Екатеринбург",
       "exchangeType": "free",
       "images": [],
       "userId": "1",
       "status": "active",
       "createdAt": "2026-11-27T15:05:28.766Z",
-      "id": "Jv39VSJ"
+      "id": "Jv39VSJ",
+      "collectionPointId": "2"
     },
     {
       "title": "Розовое платье",
@@ -92,7 +118,8 @@
       "userId": "1",
       "status": "active",
       "createdAt": "2026-11-27T15:08:09.737Z",
-      "id": "prL6nkV"
+      "id": "prL6nkV",
+      "collectionPointId": "3"
     },
     {
       "title": "Костюм единорога для девочки",
@@ -208,6 +235,44 @@
       "status": "active",
       "createdAt": "2026-11-28T01:55:45.400Z",
       "id": "7wijMU5"
+    },
+    {
+      "title": "Тест обувь",
+      "description": "Описание тестовой обуви",
+      "category": "shoes",
+      "subcategory": "Взрослая обувь",
+      "size": "43",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "collectionPointId": "1",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-12-04T02:40:46.231Z",
+      "id": "KEAImtC"
+    },
+    {
+      "title": "Тестовая обувь",
+      "description": "Описание Описание Описание",
+      "category": "shoes",
+      "subcategory": "Взрослая обувь",
+      "size": "45",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "collectionPointId": "2",
+      "exchangeType": "free",
+      "images": [
+        "http://localhost:3001/uploads/1796356001260-62144ae0-22df-4220-92fa-8a213484d84d.jpg",
+        "http://localhost:3001/uploads/1796356001262-af0ee439-99c7-4ec1-9cce-0c4d1f59e9c4.jpg",
+        "http://localhost:3001/uploads/1796356001264-443cdab9-9363-41b2-906a-25224f8345b5.jpg",
+        "http://localhost:3001/uploads/1796356001265-34ee022f-09da-4ba5-b2e5-45e673c5c8a0.jpg",
+        "http://localhost:3001/uploads/1796356001267-39f7a28e-196a-4674-bcd6-a2b9f72674b0.jpg"
+      ],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-12-04T03:46:41.283Z",
+      "id": "CSBWPva"
     }
   ],
   "users": [

@@ -1,0 +1,203 @@
+
+/* Модальное окно */
+
+.create-listing-dialog .MuiDialog-paper {
+  box-sizing: border-box;
+
+  width: 666px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+
+  margin: 16px;
+  overflow: hidden;
+
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+/* Заголовок и кнопка закрытия */
+
+.create-listing-dialog__title.MuiDialogTitle-root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 44px;
+  padding: 24px 24px 12px;
+
+  color: #212121;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.create-listing-dialog__close.MuiIconButton-root {
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 8px;
+  color: #717680;
+}
+
+.create-listing-dialog__close.MuiIconButton-root:hover {
+  background: #f5f7f7;
+}
+
+/* Прокручиваемая область формы */
+
+.create-listing-dialog__content.MuiDialogContent-root {
+  padding: 0 24px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.create-listing-dialog__form {
+  width: 100%;
+  padding: 0 0 8px;
+}
+
+/* Поля ввода */
+
+.create-listing-dialog__form .MuiTextField-root {
+  width: 100%;
+}
+
+.create-listing-dialog__form .MuiOutlinedInput-root {
+  min-height: 48px;
+
+  border-radius: 12px;
+  background: #ffffff;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 15px;
+}
+
+.create-listing-dialog__form
+.MuiOutlinedInput-notchedOutline {
+  border-color: #d9d9d9;
+}
+
+.create-listing-dialog__form
+.MuiOutlinedInput-root:hover
+.MuiOutlinedInput-notchedOutline {
+  border-color: #00695c;
+}
+
+.create-listing-dialog__form
+.MuiOutlinedInput-root.Mui-focused
+.MuiOutlinedInput-notchedOutline {
+  border-width: 1px;
+  border-color: #00695c;
+}
+
+.create-listing-dialog__form .MuiInputLabel-root {
+  color: #212121;
+
+  font-family: Gilroy, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.create-listing-dialog__form .MuiInputBase-input {
+  color: #212121;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.create-listing-dialog__form
+.MuiInputBase-multiline {
+  align-items: flex-start;
+  padding: 12px 14px;
+}
+
+.create-listing-dialog__form
+.MuiInputBase-inputMultiline {
+  padding: 0;
+}
+
+.create-listing-dialog__form .MuiFormHelperText-root {
+  margin-left: 4px;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Нижняя область и кнопка публикации */
+
+.create-listing-dialog__actions.MuiDialogActions-root {
+  display: flex;
+  justify-content: center;
+
+  padding: 10px 24px 24px;
+}
+
+.create-listing-dialog__actions .MuiButton-root {
+  width: 241px;
+  min-height: 40px;
+  padding: 0 15px;
+
+  border: 1px solid #00695c;
+  border-radius: 12px;
+
+  background: #00695c;
+  color: #ffffff;
+
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  text-transform: none;
+
+  box-shadow: none;
+}
+
+.create-listing-dialog__actions .MuiButton-root:hover {
+  border-color: #00574d;
+  background: #00574d;
+  box-shadow: none;
+}
+
+.create-listing-dialog__actions .MuiButton-root.Mui-disabled {
+  border-color: #9abbb5;
+  background: #9abbb5;
+  color: #ffffff;
+}
+
+/* Адаптивность */
+
+@media (max-width: 600px) {
+  .create-listing-dialog .MuiDialog-paper {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+
+    margin: 8px;
+  }
+
+  .create-listing-dialog__title.MuiDialogTitle-root {
+    padding: 16px 16px 12px;
+
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .create-listing-dialog__content.MuiDialogContent-root {
+    padding: 0 16px;
+  }
+
+  .create-listing-dialog__actions.MuiDialogActions-root {
+    padding: 10px 16px 16px;
+  }
+
+  .create-listing-dialog__actions .MuiButton-root {
+    width: 100%;
+  }
+}

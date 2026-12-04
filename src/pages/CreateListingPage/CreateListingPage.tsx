@@ -1,29 +1,48 @@
+
 import {
   Alert,
   Box,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   MenuItem,
   Stack,
   TextField,
-  Typography,
 } from '@mui/material';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
+import { getPoints } from '../../entities/collection-point/api.ts';
 
-import { createListing, uploadListingImages, } from '../../entities/listing/api.ts';
+import {
+  createListing,
+  uploadListingImages,
+} from '../../entities/listing/api.ts';
 
 import {
   listingCategoryOptions,
   getListingSubcategoryOptions,
-  listingConditionOptions ,
+  listingConditionOptions,
 } from '../../entities/listing/constants.ts';
 
 import { ListingImageUpload } from '../../features/listing-image-upload/ListingImageUpload.tsx';
 
-import { useForm, useWatch } from 'react-hook-form';
+import {
+  Controller,
+  useForm,
+  useWatch,
+} from 'react-hook-form';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -32,11 +51,30 @@ import {
   type ListingFormValues,
 } from './listingSchema.ts';
 
+import './CreateListingPage.css';
 
-export function CreateListingPage() {
+interface CreateListingPageProps {
+  open?: boolean;
+  onClose?: () => void;
+}
+
+export function CreateListingPage({
+  open = true,
+  onClose,
+}: CreateListingPageProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+
+  const {
+    data: points = [],
+    isPending: isPointsPending,
+    isError: isPointsError,
+  } = useQuery({
+    queryKey: ['collection-points'],
+    queryFn: getPoints,
+  });
 
   const createListingMutation = useMutation({
     mutationFn: async (data: ListingFormValues) => {
@@ -46,6 +84,7 @@ export function CreateListingPage() {
         ...data,
         subcategory: data.subcategory || undefined,
         size: data.size || undefined,
+        collectionPointId: data.collectionPointId || undefined,
         images,
         pointsCost:
           data.exchangeType === 'points'
@@ -61,6 +100,8 @@ export function CreateListingPage() {
         queryKey: ['listings'],
       });
 
+      onClose?.();
+
       navigate(`/listings/${newListing.id}`);
     },
   });
@@ -70,6 +111,7 @@ export function CreateListingPage() {
     handleSubmit,
     control,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<ListingFormInput, unknown, ListingFormValues>({
     resolver: zodResolver(listingSchema),
@@ -81,6 +123,7 @@ export function CreateListingPage() {
       size: '',
       condition: '',
       city: '',
+      collectionPointId: '',
       exchangeType: 'free',
       pointsCost: '',
     },
@@ -90,190 +133,299 @@ export function CreateListingPage() {
     control,
     name: 'category',
   });
-  
+
   const selectedExchangeType = useWatch({
     control,
     name: 'exchangeType',
   });
+
+  const handleClose = () => {
+    if (createListingMutation.isPending) {
+      return;
+    }
+
+    reset();
+    setImageFiles([]);
+    createListingMutation.reset();
+
+    if (onClose) {
+      onClose();
+    } else {
+      navigate('/listings');
+    }
+  };
 
   const onSubmit = (data: ListingFormValues) => {
     createListingMutation.mutate(data);
   };
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 700, mx: 'auto' }}>
-      <Box>
-        <Typography
-          variant="h4"
-          sx={{ fontWeight: 700 }}
-        >
-          Создать объявление
-        </Typography>
-
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Расскажи о вещи, которую хочешь передать или обменять.
-        </Typography>
-      </Box>
-
-      <Box
-        component="form"
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      fullWidth
+      maxWidth={false}
+      scroll="paper"
+      className="create-listing-dialog"
+      aria-labelledby="create-listing-dialog-title"
+    >
+      <DialogTitle
+        id="create-listing-dialog-title"
+        className="create-listing-dialog__title"
       >
-        <Stack spacing={2.5}>
-          <TextField
-            label="Название вещи"
-            fullWidth
-            {...register('title')}
-            error={Boolean(errors.title)}
-            helperText={errors.title?.message}
-          />
+        <span>Добавить товар</span>
 
-          <TextField
-            label="Описание"
-            fullWidth
-            multiline
-            minRows={4}
-            {...register('description')}
-            error={Boolean(errors.description)}
-            helperText={errors.description?.message}
-          />
-
-          <TextField
-            select
-            label="Категория"
-            defaultValue=""
-            fullWidth
-            {...register('category', {
-              onChange: () => setValue('subcategory', ''),
-            })}
-            error={Boolean(errors.category)}
-            helperText={errors.category?.message}
+        <IconButton
+          className="create-listing-dialog__close"
+          onClick={handleClose}
+          disabled={createListingMutation.isPending}
+          aria-label="Закрыть окно"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
           >
-            {listingCategoryOptions.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </IconButton>
+      </DialogTitle>
 
-          {selectedCategory && getListingSubcategoryOptions(selectedCategory).length > 0 && (
+      <DialogContent className="create-listing-dialog__content">
+        <Box
+          component="form"
+          id="create-listing-form"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
+          <Stack
+            className="create-listing-dialog__form"
+            spacing={1.875}
+          >
+            <ListingImageUpload
+              files={imageFiles}
+              onChange={setImageFiles}
+              disabled={createListingMutation.isPending}
+            />
+
+            <TextField
+              label="Название вещи"
+              fullWidth
+              {...register('title')}
+              error={Boolean(errors.title)}
+              helperText={errors.title?.message}
+            />
+
             <TextField
               select
-              label="Подкатегория"
+              label="Категория"
               defaultValue=""
               fullWidth
-              {...register('subcategory')}
+              {...register('category', {
+                onChange: () => setValue('subcategory', ''),
+              })}
+              error={Boolean(errors.category)}
+              helperText={errors.category?.message}
             >
-              <MenuItem value="">Не выбрана</MenuItem>
-
-              {getListingSubcategoryOptions(selectedCategory).map((subcategory) => (
-                <MenuItem key={subcategory} value={subcategory}>
-                  {subcategory}
+              {listingCategoryOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
                 </MenuItem>
               ))}
             </TextField>
-          )}
 
-          <TextField
-            select
-            label="Состояние вещи"
-            defaultValue=""
-            fullWidth
-            {...register('condition')}
-            error={Boolean(errors.condition)}
-            helperText={errors.condition?.message}
-          >
-            {listingConditionOptions.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            {selectedCategory &&
+              getListingSubcategoryOptions(selectedCategory).length > 0 && (
+                <TextField
+                  select
+                  label="Подкатегория"
+                  defaultValue=""
+                  fullWidth
+                  {...register('subcategory')}
+                >
+                  <MenuItem value="">Не выбрана</MenuItem>
 
-          <TextField
-            label="Размер вещи"
-            placeholder="Например, M, 42, 110–116"
-            fullWidth
-            {...register('size')}
-            error={Boolean(errors.size)}
-            helperText={errors.size?.message || 'Необязательно'}
-          />
+                  {getListingSubcategoryOptions(selectedCategory).map(
+                    (subcategory) => (
+                      <MenuItem key={subcategory} value={subcategory}>
+                        {subcategory}
+                      </MenuItem>
+                    ),
+                  )}
+                </TextField>
+              )}
 
-          <TextField
-            label="Город"
-            fullWidth
-            {...register('city')}
-            error={Boolean(errors.city)}
-            helperText={errors.city?.message}
-          />
-
-          <TextField
-            select
-            label="Формат передачи"
-            fullWidth
-            {...register('exchangeType')}
-            error={Boolean(errors.exchangeType)}
-            helperText={errors.exchangeType?.message}
-          >
-            <MenuItem value="free">
-              Бесплатно
-            </MenuItem>
-
-            <MenuItem value="points">
-              За эко-баллы
-            </MenuItem>
-
-            <MenuItem value="barter">
-              Прямой обмен
-            </MenuItem>
-          </TextField>
-
-          {selectedExchangeType === 'points' && (
             <TextField
-              label="Количество эко-баллов"
-              type="number"
+              select
+              label="Состояние вещи"
+              defaultValue=""
               fullWidth
-              {...register('pointsCost')}
-              error={Boolean(errors.pointsCost)}
-              helperText={errors.pointsCost?.message}
+              {...register('condition')}
+              error={Boolean(errors.condition)}
+              helperText={errors.condition?.message}
+            >
+              {listingConditionOptions.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              label="Размер вещи"
+              placeholder="Например, M, 42, 110–116"
+              fullWidth
+              {...register('size')}
+              error={Boolean(errors.size)}
+              helperText={errors.size?.message || 'Необязательно'}
             />
-          )}
-          
-          {selectedExchangeType === 'barter' && (
+
+            <Controller
+              name="city"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Город"
+                  fullWidth
+                  error={Boolean(errors.city)}
+                  helperText={errors.city?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="collectionPointId"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  select
+                  name={field.name}
+                  value={field.value ?? ''}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  label="Пункт приёма"
+                  fullWidth
+                  onChange={(event) => {
+                    const pointId = String(event.target.value);
+
+                    field.onChange(pointId);
+
+                    const selectedPoint = points.find(
+                      (point) => String(point.id) === pointId,
+                    );
+
+                    const city = selectedPoint?.city?.trim();
+
+                    if (city) {
+                      setValue('city', city, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                  helperText={
+                    isPointsPending
+                      ? 'Загружаем пункты приёма...'
+                      : isPointsError
+                        ? 'Не удалось загрузить список пунктов'
+                        : 'Необязательно. Выбери пункт, в котором находится вещь.'
+                  }
+                  disabled={isPointsPending || isPointsError}
+                >
+                  <MenuItem value="">Не выбран</MenuItem>
+
+                  {points.map((point) => (
+                    <MenuItem key={point.id} value={point.id}>
+                      {point.name} — {point.address}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            <Controller
+              name="exchangeType"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  select
+                  label="Формат передачи"
+                  fullWidth
+                  name={field.name}
+                  value={field.value ?? 'free'}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  onChange={field.onChange}
+                  error={Boolean(errors.exchangeType)}
+                  helperText={errors.exchangeType?.message}
+                >
+                  <MenuItem value="free">Бесплатно</MenuItem>
+                  <MenuItem value="points">За эко-баллы</MenuItem>
+                  <MenuItem value="barter">Прямой обмен</MenuItem>
+                </TextField>
+              )}
+            />
+
+            {selectedExchangeType === 'points' && (
+              <TextField
+                label="Количество эко-баллов"
+                type="number"
+                fullWidth
+                {...register('pointsCost')}
+                error={Boolean(errors.pointsCost)}
+                helperText={errors.pointsCost?.message}
+              />
+            )}
+
+            {selectedExchangeType === 'barter' && (
+              <Alert severity="info">
+                Опиши в объявлении, какую вещь ты хотел бы получить взамен.
+              </Alert>
+            )}
+
+            <TextField
+              label="Описание"
+              fullWidth
+              multiline
+              minRows={4}
+              {...register('description')}
+              error={Boolean(errors.description)}
+              helperText={errors.description?.message}
+            />
+
             <Alert severity="info">
-              Опиши в объявлении, какую вещь ты хотел бы получить взамен.
+              Пока объявление будет опубликовано от тестового пользователя.
             </Alert>
-          )}
 
-          <ListingImageUpload
-            files={imageFiles}
-            onChange={setImageFiles}
-            disabled={createListingMutation.isPending}
-          />
+            {createListingMutation.isError && (
+              <Alert severity="error">
+                Не удалось создать объявление. Попробуйте ещё раз.
+              </Alert>
+            )}
+          </Stack>
+        </Box>
+      </DialogContent>
 
-          <Alert severity="info">
-            Пока объявление будет опубликовано от тестового пользователя.
-          </Alert>
-
-          {createListingMutation.isError && (
-            <Alert severity="error">
-              Не удалось создать объявление. Попробуйте ещё раз.
-            </Alert>
-          )}
-
-          <Button
-            type="submit"
-            variant="contained"
-            size="large"
-            disabled={createListingMutation.isPending}
-          >
-            {createListingMutation.isPending
-              ? 'Публикуем...'
-              : 'Опубликовать объявление'}
-          </Button>
-        </Stack>
-      </Box>
-    </Stack>
+      <DialogActions className="create-listing-dialog__actions">
+        <Button
+          type="submit"
+          form="create-listing-form"
+          variant="contained"
+          disabled={createListingMutation.isPending}
+        >
+          {createListingMutation.isPending
+            ? 'Публикуем...'
+            : 'Опубликовать объявление'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

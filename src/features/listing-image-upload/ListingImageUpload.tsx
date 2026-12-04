@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
@@ -5,10 +6,12 @@ import {
   Alert,
   Box,
   Button,
-  CardMedia,
+  IconButton,
   Stack,
   Typography,
 } from '@mui/material';
+
+import './ListingImageUpload.css';
 
 interface ListingImageUploadProps {
   files: File[];
@@ -30,7 +33,6 @@ const ALLOWED_TYPES = [
   'image/png',
   'image/webp',
 ];
-
 
 function ImagePreview({
   file,
@@ -60,54 +62,52 @@ function ImagePreview({
   }, [file]);
 
   return (
-    <Box
-      sx={{
-        width: 150,
-        border: '1px solid #e5e7eb',
-        borderRadius: 2,
-        overflow: 'hidden',
-        backgroundColor: '#ffffff',
-      }}
-    >
+    <Box className="listing-image-upload__file">
       {previewUrl && (
-        <CardMedia
-          component="img"
-          image={previewUrl}
+        <img
+          className="listing-image-upload__thumbnail"
+          src={previewUrl}
           alt={file.name}
-          sx={{
-            width: '100%',
-            height: 110,
-            objectFit: 'cover',
-          }}
         />
       )}
 
-      <Stack spacing={1} sx={{ p: 1.5 }}>
+      <Box className="listing-image-upload__file-info">
         <Typography
-          variant="caption"
-          sx={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
+          className="listing-image-upload__file-name"
           title={file.name}
         >
           {file.name}
         </Typography>
 
-        <Button
-          size="small"
-          color="error"
-          disabled={disabled}
-          onClick={onRemove}
+        <Typography className="listing-image-upload__file-size">
+          {(file.size / 1024 / 1024).toFixed(2)} МБ
+        </Typography>
+      </Box>
+
+      <IconButton
+        className="listing-image-upload__remove"
+        aria-label={`Удалить фотографию ${file.name}`}
+        disabled={disabled}
+        onClick={onRemove}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
         >
-          Удалить
-        </Button>
-      </Stack>
+          <path
+            d="M6 6L18 18M18 6L6 18"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      </IconButton>
     </Box>
   );
 }
-
 
 export function ListingImageUpload({
   files,
@@ -123,7 +123,7 @@ export function ListingImageUpload({
       event.currentTarget.files ?? [],
     );
 
-    // Позволяем повторно выбрать тот же файл
+    // Позволяем повторно выбрать тот же файл.
     event.currentTarget.value = '';
 
     if (selectedFiles.length === 0) {
@@ -152,7 +152,9 @@ export function ListingImageUpload({
     }
 
     if (validSizeFiles.length !== validTypeFiles.length) {
-      errors.push('Размер одной фотографии не должен превышать 5 МБ.');
+      errors.push(
+        'Размер одной фотографии не должен превышать 5 МБ.',
+      );
     }
 
     if (validSizeFiles.length > remainingSlots) {
@@ -167,39 +169,81 @@ export function ListingImageUpload({
   };
 
   const handleRemove = (index: number) => {
-    onChange(files.filter((_, fileIndex) => fileIndex !== index));
+    onChange(
+      files.filter((_, fileIndex) => fileIndex !== index),
+    );
+
     setError('');
   };
 
   return (
-    <Stack spacing={2}>
-      <Box>
-        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+    <Stack className="listing-image-upload" spacing={1.5}>
+      <Box className="listing-image-upload__heading">
+        <Typography className="listing-image-upload__title">
           Фотографии вещи
         </Typography>
 
-        <Typography variant="body2" color="text.secondary">
-          Добавь до пяти фотографий. Форматы JPEG, PNG, WebP.
-          Максимальный размер — 5 МБ на файл.
+        <Typography className="listing-image-upload__description">
+          Добавьте до пяти фотографий вашей вещи.
         </Typography>
       </Box>
 
-      <Button
-        component="label"
-        variant="outlined"
-        disabled={disabled || files.length >= MAX_IMAGES}
-        sx={{ alignSelf: 'flex-start' }}
-      >
-        Добавить фотографии ({files.length}/{MAX_IMAGES})
+      <Box className="listing-image-upload__dropzone">
+        <svg
+          className="listing-image-upload__cloud-icon"
+          width="48"
+          height="48"
+          viewBox="0 0 48 48"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M14 34H33C38 34 41 30.5 41 26C41 21.8 37.8 18.5 33.5 18.1C32.4 11.8 27.8 8 21.8 8C15.5 8 11 12.5 10.4 18.4C6.5 19.1 4 22.1 4 26C4 30.6 7.5 34 14 34Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M23 39V23M23 23L17 29M23 23L29 29"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
 
-        <input
-          type="file"
-          hidden
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFilesChange}
-        />
-      </Button>
+        <Box className="listing-image-upload__dropzone-text">
+          <Typography className="listing-image-upload__dropzone-title">
+            Добавьте фотографии
+          </Typography>
+
+          <Typography className="listing-image-upload__dropzone-hint">
+            JPEG, PNG или WebP · до 5 МБ
+          </Typography>
+        </Box>
+
+        <Button
+          component="label"
+          variant="outlined"
+          className="listing-image-upload__select-button"
+          disabled={disabled || files.length >= MAX_IMAGES}
+        >
+          Выбрать файлы
+
+          <input
+            type="file"
+            hidden
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFilesChange}
+          />
+        </Button>
+      </Box>
+
+      <Typography className="listing-image-upload__counter">
+        Добавлено фотографий: {files.length}/{MAX_IMAGES}
+      </Typography>
 
       {error && (
         <Alert severity="warning">
@@ -208,12 +252,9 @@ export function ListingImageUpload({
       )}
 
       {files.length > 0 && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
+        <Stack
+          className="listing-image-upload__files"
+          spacing={1}
         >
           {files.map((file, index) => (
             <ImagePreview
@@ -223,7 +264,7 @@ export function ListingImageUpload({
               onRemove={() => handleRemove(index)}
             />
           ))}
-        </Box>
+        </Stack>
       )}
     </Stack>
   );

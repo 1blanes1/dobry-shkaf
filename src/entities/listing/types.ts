@@ -19,7 +19,7 @@ export interface Listing {
   category: string;
   subcategory?: string;
   size?: string;
-  condition: ListingCondition;
+  condition?: ListingCondition;
   images?: string[];
   exchangeType?: ListingExchangeType;
   pointsCost?: number;
@@ -47,6 +47,21 @@ export interface CreateListingDto {
   userId: string;
 }
 
+export interface CreateDraftListingDto {
+  title?: string;
+  description?: string;
+  category?: string;
+  subcategory?: string;
+  size?: string;
+  condition?: ListingCondition;
+  images?: string[];
+  exchangeType?: ListingExchangeType;
+  pointsCost?: number;
+  city?: string;
+  collectionPointId?: string;
+  userId: string;
+}
+
 export type UpdateListingDto = Partial<
-  Omit<CreateListingDto, 'userId'>
+  Omit<Listing, 'id' | 'userId' | 'createdAt'>
 >;

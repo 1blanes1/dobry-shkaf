@@ -1,4 +1,3 @@
-
 import {
   Alert,
   Box,
@@ -26,14 +25,19 @@ import { getPoints } from '../../entities/collection-point/api.ts';
 
 import {
   createListing,
+  createDraftListing,
   uploadListingImages,
 } from '../../entities/listing/api.ts';
+
+import type { ListingCondition } from '../../entities/listing/types.ts';
 
 import {
   listingCategoryOptions,
   getListingSubcategoryOptions,
   listingConditionOptions,
 } from '../../entities/listing/constants.ts';
+
+import { useAuth } from '../../features/auth/model/useAuth.ts';
 
 import { ListingImageUpload } from '../../features/listing-image-upload/ListingImageUpload.tsx';
 
@@ -53,6 +57,17 @@ import {
 
 import './CreateListingPage.css';
 
+function isListingCondition (
+  value: string,
+): value is ListingCondition {
+  return [
+    'new-with-tag',
+    'excellent',
+    'good',
+    'used',
+  ].includes(value);
+}
+
 interface CreateListingPageProps {
   open?: boolean;
   onClose?: () => void;
@@ -65,7 +80,10 @@ export function CreateListingPage({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const { user, isLoading: isAuthLoading } = useAuth();
+
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [draftError, setDraftError] = useState('');
 
   const {
     data: points = [],
@@ -78,6 +96,10 @@ export function CreateListingPage({
 
   const createListingMutation = useMutation({
     mutationFn: async (data: ListingFormValues) => {
+      if (!user) {
+        throw new Error('Для публикации объявления необходимо авторизоваться.');
+      }
+
       const images = await uploadListingImages(imageFiles);
 
       return createListing({
@@ -90,7 +112,7 @@ export function CreateListingPage({
           data.exchangeType === 'points'
             ? Number(data.pointsCost)
             : undefined,
-        userId: '1',
+        userId: user.id,
         status: 'active',
       });
     },
@@ -106,12 +128,66 @@ export function CreateListingPage({
     },
   });
 
+  const createDraftMutation = useMutation({
+    mutationFn: async (data: ListingFormInput) => {
+      if (!user) {
+        throw new Error('Необходимо авторизоваться.');
+      }
+
+      const images = await uploadListingImages(imageFiles);
+
+      const points = Number(data.pointsCost);
+
+      const validPointsCost =
+        data.exchangeType === 'points' &&
+        Number.isInteger(points) &&
+        points >= 1 &&
+        points <= 100000
+          ? points
+          : undefined;
+
+      return createDraftListing({
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        subcategory: data.subcategory || undefined,
+        size: data.size || undefined,
+        condition: isListingCondition(data.condition)
+          ? data.condition
+          : undefined,
+        images,
+        exchangeType: data.exchangeType,
+        pointsCost: validPointsCost,
+        city: data.city,
+        collectionPointId: data.collectionPointId || undefined,
+        userId: user.id,
+      });
+    },
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['listings'],
+      });
+
+      reset();
+      setImageFiles([]);
+      setDraftError('');
+
+      onClose?.();
+
+      if (!onClose) {
+        navigate('/profile');
+      }
+    },
+  });
+
   const {
     register,
     handleSubmit,
     control,
     setValue,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<ListingFormInput, unknown, ListingFormValues>({
     resolver: zodResolver(listingSchema),
@@ -139,14 +215,47 @@ export function CreateListingPage({
     name: 'exchangeType',
   });
 
+  const handleSaveDraft = () => {
+    const data = getValues();
+
+    const hasContent = Boolean(
+      data.title.trim() ||
+      data.description.trim() ||
+      data.category ||
+      data.subcategory ||
+      data.size?.trim() ||
+      data.condition ||
+      data.city.trim() ||
+      data.collectionPointId ||
+      data.pointsCost?.trim() ||
+      imageFiles.length > 0
+    );
+
+    if (!hasContent) {
+      setDraftError(
+        'Добавьте хотя бы название, описание или фотографию, чтобы сохранить черновик.',
+      );
+      return;
+    }
+
+    setDraftError('');
+    createDraftMutation.mutate(data);
+  };
+
   const handleClose = () => {
-    if (createListingMutation.isPending) {
+    if (
+      createListingMutation.isPending ||
+      createDraftMutation.isPending
+    ) {
       return;
     }
 
     reset();
     setImageFiles([]);
     createListingMutation.reset();
+
+    createDraftMutation.reset();
+    setDraftError('');
 
     if (onClose) {
       onClose();
@@ -178,7 +287,10 @@ export function CreateListingPage({
         <IconButton
           className="create-listing-dialog__close"
           onClick={handleClose}
-          disabled={createListingMutation.isPending}
+          disabled={
+            createListingMutation.isPending ||
+            createDraftMutation.isPending
+          }
           aria-label="Закрыть окно"
         >
           <svg
@@ -212,7 +324,10 @@ export function CreateListingPage({
             <ListingImageUpload
               files={imageFiles}
               onChange={setImageFiles}
-              disabled={createListingMutation.isPending}
+              disabled={
+                createListingMutation.isPending ||
+                createDraftMutation.isPending
+              }
             />
 
             <TextField
@@ -401,13 +516,37 @@ export function CreateListingPage({
               helperText={errors.description?.message}
             />
 
-            <Alert severity="info">
-              Пока объявление будет опубликовано от тестового пользователя.
-            </Alert>
+            {isAuthLoading ? (
+              <Alert severity="info">
+                Проверяем авторизацию...
+              </Alert>
+            ) : !user ? (
+              <Alert severity="warning">
+                Для публикации объявления необходимо войти через VK ID.
+                Закройте это окно и авторизуйтесь через кнопку входа в шапке сайта.
+              </Alert>
+            ) : (
+              <Alert severity="info">
+                Объявление будет опубликовано от имени{' '}
+                {`${user.firstName} ${user.lastName}`.trim()}.
+              </Alert>
+            )}
 
             {createListingMutation.isError && (
               <Alert severity="error">
                 Не удалось создать объявление. Попробуйте ещё раз.
+              </Alert>
+            )}
+
+            {draftError && (
+              <Alert severity="warning">
+                {draftError}
+              </Alert>
+            )}
+
+            {createDraftMutation.isError && (
+              <Alert severity="error">
+                Не удалось сохранить черновик. Попробуйте ещё раз.
               </Alert>
             )}
           </Stack>
@@ -416,10 +555,31 @@ export function CreateListingPage({
 
       <DialogActions className="create-listing-dialog__actions">
         <Button
+          type="button"
+          variant="outlined"
+          onClick={handleSaveDraft}
+          disabled={
+            createListingMutation.isPending ||
+            createDraftMutation.isPending ||
+            isAuthLoading ||
+            !user
+          }
+        >
+          {createDraftMutation.isPending
+            ? 'Сохраняем...'
+            : 'В черновики'}
+        </Button>
+
+        <Button
           type="submit"
           form="create-listing-form"
           variant="contained"
-          disabled={createListingMutation.isPending}
+          disabled={
+            createListingMutation.isPending ||
+            createDraftMutation.isPending ||
+            isAuthLoading ||
+            !user
+          }
         >
           {createListingMutation.isPending
             ? 'Публикуем...'

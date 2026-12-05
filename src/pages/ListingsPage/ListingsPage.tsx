@@ -94,6 +94,14 @@ export function ListingsPage() {
 
   const allListings = listings ?? [];
 
+  // В публичном каталоге показываем только опубликованные
+  // и зарезервированные объявления.
+  const publicListings = allListings.filter(
+    (listing) =>
+      listing.status === 'active' ||
+      listing.status === 'reserved',
+  );
+
   const categoryOptions = [
     { value: 'all', label: 'Все категории' },
     ...listingCategoryOptions,
@@ -101,7 +109,7 @@ export function ListingsPage() {
 
   const sizeOptions = Array.from(
     new Set(
-      allListings
+      publicListings
         .map((listing) => listing.size)
         .filter((size): size is string => Boolean(size)),
     ),
@@ -139,7 +147,7 @@ export function ListingsPage() {
     setIsFiltersOpen(false);
   };
 
-  const filteredListings = allListings.filter((listing) => {
+  const filteredListings = publicListings.filter((listing) => {
     const query = appliedFilters.searchQuery.trim().toLowerCase();
 
     const matchesSearch =
@@ -402,13 +410,13 @@ export function ListingsPage() {
           </p>
         )}
 
-        {!isPending && !isError && allListings.length === 0 && (
+        {!isPending && !isError && publicListings.length === 0 && (
           <p>Пока нет доступных объявлений.</p>
         )}
 
         {!isPending &&
           !isError &&
-          allListings.length > 0 &&
+          publicListings.length > 0 &&
           (filteredListings.length > 0 ? (
             <ListingList listings={filteredListings} />
           ) : (

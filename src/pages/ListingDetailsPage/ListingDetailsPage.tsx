@@ -34,6 +34,8 @@ import type { ListingExchangeType } from '../../entities/listing/types.ts';
 
 import { useListingFavorites } from '../../entities/listing/model/useListingFavorites.ts';
 
+import { useAuth } from '../../features/auth/model/useAuth.ts';
+
 import './ListingDetailsPage.css';
 
 const exchangeTypeLabels: Record<ListingExchangeType, string> = {
@@ -44,6 +46,7 @@ const exchangeTypeLabels: Record<ListingExchangeType, string> = {
 
 export function ListingDetailsPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -113,9 +116,7 @@ export function ListingDetailsPage() {
 
   const isFavorite = checkIsFavorite(listing.id);
 
-  // Временный тестовый пользователь до подключения авторизации
-  const currentUserId = '1';
-  const isOwner = listing.userId === currentUserId;
+  const isOwner = Boolean(user && listing.userId === user.id);
 
   const images = listing.images ?? [];
   const activeImage = images[selectedImageIndex] ?? images[0];
@@ -137,7 +138,9 @@ export function ListingDetailsPage() {
   const conditionLabel =
     rawCondition === 'new'
       ? 'Новое'
-      : getListingConditionLabel(listing.condition);
+      : listing.condition
+        ? getListingConditionLabel(listing.condition)
+        : 'Не указано';
 
   const createdAt = new Date(listing.createdAt);
 

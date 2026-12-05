@@ -1,0 +1,290 @@
+{
+  "points": [
+    {
+      "id": "1",
+      "name": "Добрый пункт",
+      "city": "Екатеринбург",
+      "address": "Екатеринбург, ул. Ленина, 10",
+      "description": "Принимаем взрослую одежду и обувь",
+      "latitude": 56.8389,
+      "longitude": 60.6057,
+      "categories": [
+        "adult-clothes",
+        "shoes"
+      ],
+      "exchangeTypes": [
+        "free",
+        "points"
+      ],
+      "workingHours": "Пн-Пт: 09:00-18:00",
+      "phone": "+7 900 000-00-01",
+      "email": "dobry-punkt@example.com"
+    },
+    {
+      "id": "2",
+      "name": "Вторая жизнь",
+      "city": "Екатеринбург",
+      "address": "Екатеринбург, ул. Малышева, 25",
+      "description": "Принимаем детскую одежду и игрушки",
+      "latitude": 56.8395,
+      "longitude": 60.612,
+      "categories": [
+        "children-clothes",
+        "toys"
+      ],
+      "exchangeTypes": [
+        "free",
+        "barter"
+      ],
+      "workingHours": "Ежедневно: 10:00-20:00",
+      "phone": "+7 900 000-00-02",
+      "email": "vtoraya-zhizn@example.com"
+    },
+    {
+      "id": "3",
+      "name": "Экодом",
+      "city": "Екатеринбург",
+      "address": "Екатеринбург, ул. Восточная, 15",
+      "description": "Принимаем взрослую одежду",
+      "latitude": 56.832,
+      "longitude": 60.625,
+      "categories": [
+        "adult-clothes"
+      ],
+      "exchangeTypes": [
+        "free",
+        "points",
+        "barter"
+      ],
+      "workingHours": "Пн-Сб: 09:00-19:00",
+      "phone": "+7 900 000-00-03",
+      "email": "ekodom@example.com"
+    }
+  ],
+  "listings": [
+    {
+      "id": "2",
+      "title": "Детские игрушки",
+      "description": "Набор игрушек, всё в рабочем состоянии",
+      "category": "toys",
+      "condition": "good",
+      "city": "Екатеринбург",
+      "userId": "2",
+      "createdAt": "2026-10-21T12:00:00.000Z"
+    },
+    {
+      "title": "Тестовая обувь",
+      "description": "Описание тестовой обуви",
+      "category": "shoes",
+      "subcategory": "Спортивная обувь",
+      "size": "42",
+      "condition": "good",
+      "city": "Екатеринбург",
+      "exchangeType": "points",
+      "pointsCost": 50,
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-24T20:43:01.211Z",
+      "id": "67WoRZ6",
+      "collectionPointId": "1"
+    },
+    {
+      "title": "Комбинезон для мальчика",
+      "description": "Отдам комбинезон на мальчика 3-4лет, в комплекте бирка и чек о покупке.",
+      "category": "children-clothes",
+      "subcategory": "Детская одежда (2-6 лет)",
+      "size": "98-56",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T15:05:28.766Z",
+      "id": "Jv39VSJ",
+      "collectionPointId": "2"
+    },
+    {
+      "title": "Розовое платье",
+      "description": "Отдам свободное розовое платье с длинной юбкой",
+      "category": "adult-clothes",
+      "subcategory": "Платья",
+      "size": "44",
+      "condition": "good",
+      "city": "Екатеринбург",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T15:08:09.737Z",
+      "id": "prL6nkV",
+      "collectionPointId": "3"
+    },
+    {
+      "title": "Костюм единорога для девочки",
+      "description": "Обменяю фиолетовый костюм единорога с хвостом для девочки 6-7 лет на костюм медведя для мальчика 5 лет",
+      "category": "children-clothes",
+      "subcategory": "Детская одежда (6-12 лет)",
+      "size": "104",
+      "condition": "used",
+      "city": "Москва",
+      "exchangeType": "barter",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:36:59.416Z",
+      "id": "6xyJj0b"
+    },
+    {
+      "title": "Брюки",
+      "description": "Мужские классические брюки черного цвета. Подойдут для выхода на официальные мероприятия",
+      "category": "adult-clothes",
+      "subcategory": "Штаны, брюки",
+      "size": "M(48-50)",
+      "condition": "good",
+      "city": "Самара",
+      "exchangeType": "points",
+      "pointsCost": 100,
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:38:59.256Z",
+      "id": "Fx2eWso"
+    },
+    {
+      "title": "Бутсы",
+      "description": "Отдам шипованные бутсы Nike для игры в большой футбол",
+      "category": "shoes",
+      "subcategory": "Спортивная обувь",
+      "size": "41",
+      "condition": "new",
+      "city": "Санкт-Петербург",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:40:38.084Z",
+      "id": "SzW8XjD"
+    },
+    {
+      "title": "Плюшевый медведь",
+      "description": "Отдам плюшевого мишку коричневого цвета с бантиком",
+      "category": "toys",
+      "subcategory": "Крупногабаритные товары",
+      "condition": "good",
+      "city": "Челябинск",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:41:57.610Z",
+      "id": "WuvQlgo"
+    },
+    {
+      "title": "Капитанская дочка",
+      "description": "Обменяю книгу А.С. Пушкина \"Капитанская дочка\" на книгу М.А. Булгакова \"Мастер и Маргарита\"",
+      "category": "books",
+      "condition": "new",
+      "city": "Владивосток",
+      "exchangeType": "barter",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:43:27.691Z",
+      "id": "0V0ze4D"
+    },
+    {
+      "title": "Диван",
+      "description": "Отдам большой раскладной диван. Отлично подойдет для гостиной",
+      "category": "furniture",
+      "condition": "used",
+      "city": "Краснодар",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T22:44:22.038Z",
+      "id": "jfufIAY"
+    },
+    {
+      "title": "Футбольный мяч",
+      "description": "Отдам классический бело-черный мяч для игры в футбол",
+      "category": "toys",
+      "subcategory": "Крупногабаритные товары",
+      "size": "5",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-27T23:07:43.255Z",
+      "id": "_ihPB4Q"
+    },
+    {
+      "title": "LEGO Star Wars",
+      "description": "Отдам конструктор LEGO Star Wars Сокол Тысячелетия - детализированная модель культового звездолёта из эпизода IX. 1351 деталь. Отличный подарок для мальчика.",
+      "category": "toys",
+      "subcategory": "Конструкторы, куклы и машинки",
+      "condition": "excellent",
+      "city": "Москва",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-11-28T01:55:45.400Z",
+      "id": "7wijMU5"
+    },
+    {
+      "title": "Тест обувь",
+      "description": "Описание тестовой обуви",
+      "category": "shoes",
+      "subcategory": "Взрослая обувь",
+      "size": "43",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "collectionPointId": "1",
+      "exchangeType": "free",
+      "images": [],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-12-04T02:40:46.231Z",
+      "id": "KEAImtC"
+    },
+    {
+      "title": "Тестовая обувь",
+      "description": "Описание Описание Описание",
+      "category": "shoes",
+      "subcategory": "Взрослая обувь",
+      "size": "45",
+      "condition": "new-with-tag",
+      "city": "Екатеринбург",
+      "collectionPointId": "2",
+      "exchangeType": "free",
+      "images": [
+        "http://localhost:3001/uploads/1796356001260-62144ae0-22df-4220-92fa-8a213484d84d.jpg",
+        "http://localhost:3001/uploads/1796356001262-af0ee439-99c7-4ec1-9cce-0c4d1f59e9c4.jpg",
+        "http://localhost:3001/uploads/1796356001264-443cdab9-9363-41b2-906a-25224f8345b5.jpg",
+        "http://localhost:3001/uploads/1796356001265-34ee022f-09da-4ba5-b2e5-45e673c5c8a0.jpg",
+        "http://localhost:3001/uploads/1796356001267-39f7a28e-196a-4674-bcd6-a2b9f72674b0.jpg"
+      ],
+      "userId": "1",
+      "status": "active",
+      "createdAt": "2026-12-04T03:46:41.283Z",
+      "id": "CSBWPva"
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "name": "Александр",
+      "city": "Екатеринбург"
+    },
+    {
+      "id": "2",
+      "name": "Мария",
+      "city": "Екатеринбург"
+    }
+  ]
+}

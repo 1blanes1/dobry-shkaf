@@ -1,0 +1,458 @@
+
+/* Основная шапка */
+
+.app-header {
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 80px;
+  min-height: 80px;
+  padding: 12px 50px;
+  gap: 24px;
+
+  background: #ffffff;
+}
+
+/* Логотип */
+
+.app-header__logo {
+  position: relative;
+
+  display: flex;
+  flex: 0 0 97px;
+  flex-direction: column;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 97px;
+  height: 56px;
+  padding-top: 7px;
+
+  color: #00695c;
+  text-decoration: none;
+}
+
+.app-header__logo-hook {
+  position: absolute;
+  top: 0;
+  left: 3px;
+
+  display: flex;
+  color: #00695c;
+}
+
+.app-header__logo-first,
+.app-header__logo-second {
+  display: block;
+
+  font-family: 'HSE Sans', sans-serif;
+  font-weight: 700;
+  line-height: 23px;
+}
+
+.app-header__logo-first {
+  font-size: 21px;
+}
+
+.app-header__logo-second {
+  width: 66px;
+  font-size: 21px;
+}
+
+/* Центральная группа */
+
+.app-header__tools {
+  display: flex;
+  flex: 0 1 544px;
+  align-items: center;
+  min-width: 0;
+  height: 46px;
+  gap: 15px;
+}
+
+/* Кнопка меню */
+
+.app-header__menu-button {
+  display: flex;
+  flex: 0 0 50px;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 50px;
+  height: 46px;
+  padding: 0;
+
+  border: none;
+  border-radius: 20px;
+  background: #00695c;
+  color: #ffffff;
+
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.app-header__menu-button svg {
+  width: 30px;
+  height: 30px;
+}
+
+.app-header__menu-button:hover {
+  background: #00574d;
+}
+
+.app-header__menu-button:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: 3px;
+}
+
+/* Поиск */
+
+.app-header__search {
+  display: flex;
+  flex: 0 1 285px;
+  align-items: center;
+  box-sizing: border-box;
+
+  width: 285px;
+  min-width: 0;
+  height: 46px;
+  padding: 10px 15px;
+  gap: 5px;
+
+  border-radius: 20px;
+  background: #f2ffc5;
+  color: #607d8b;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: background 0.2s;
+}
+
+.app-header__search svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: #00695c;
+}
+
+.app-header__search:hover {
+  background: #e8f4b5;
+}
+
+/* Город */
+
+.app-header__location {
+  display: flex;
+  flex: 0 0 179px;
+  align-items: center;
+  box-sizing: border-box;
+
+  width: 179px;
+  height: 46px;
+  padding: 10px 20px;
+  gap: 5px;
+
+  border-radius: 20px;
+  background: #f2ffc5;
+  color: #00695c;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: background 0.2s;
+}
+
+.app-header__location svg {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  color: #00695c;
+}
+
+.app-header__location:hover {
+  background: #e8f4b5;
+}
+
+/* Правая группа */
+
+.app-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+/* Иконки */
+
+.app-header__icon-button.MuiIconButton-root,
+.app-header__icon-link {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  border-radius: 50%;
+  color: #00695c;
+}
+
+.app-header__icon-button.MuiIconButton-root svg,
+.app-header__icon-link svg {
+  width: 30px;
+  height: 30px;
+}
+
+.app-header__icon-link {
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.app-header__icon-link:hover,
+.app-header__icon-button.MuiIconButton-root:not(.Mui-disabled):hover {
+  background: #f2ffc5;
+}
+
+/* Пока не реализованные разделы */
+
+.app-header__icon-button.Mui-disabled {
+  color: #00695c;
+  opacity: 1;
+  cursor: default;
+}
+
+/* Профиль пользователя */
+
+.app-header__account {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 110px;
+  height: 42px;
+  gap: 10px;
+
+  color: #00695c;
+  text-decoration: none;
+}
+
+.app-header__avatar {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.app-header__avatar--initials {
+  background: #f2ffc5;
+  color: #00695c;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-header__account-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 3px;
+}
+
+.app-header__account-name {
+  overflow: hidden;
+
+  color: #00695c;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__account-caption {
+  color: #00695c;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+}
+
+/* Кнопка входа */
+
+.app-header__login-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 100px;
+  height: 42px;
+  padding: 0 16px;
+
+  border: 1px solid #00695c;
+  border-radius: 12px;
+  background: #00695c;
+  color: #ffffff;
+
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.app-header__login-button:hover {
+  background: #00574d;
+}
+
+.app-header__login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Адаптивность */
+
+@media (max-width: 1250px) {
+  .app-header {
+    padding-right: 28px;
+    padding-left: 28px;
+    gap: 16px;
+  }
+
+  .app-header__tools {
+    flex: 1 1 auto;
+  }
+
+  .app-header__search {
+    flex: 1 1 200px;
+  }
+
+  .app-header__actions {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .app-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'logo actions'
+      'tools tools';
+
+    height: auto;
+    min-height: 80px;
+    padding: 12px 24px;
+    row-gap: 12px;
+  }
+
+  .app-header__logo {
+    grid-area: logo;
+  }
+
+  .app-header__tools {
+    grid-area: tools;
+    width: 100%;
+    max-width: none;
+  }
+
+  .app-header__actions {
+    grid-area: actions;
+  }
+
+  .app-header__search {
+    flex: 1 1 auto;
+  }
+
+  .app-header__location {
+    flex-basis: 179px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 12px 16px;
+    column-gap: 10px;
+  }
+
+  .app-header__actions {
+    gap: 5px;
+  }
+
+  .app-header__actions > .app-header__icon-button:first-child,
+  .app-header__actions > .app-header__icon-button:nth-child(4) {
+    display: none;
+  }
+
+  .app-header__icon-button.MuiIconButton-root,
+  .app-header__icon-link {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-header__icon-button.MuiIconButton-root svg,
+  .app-header__icon-link svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-header__account {
+    min-width: 42px;
+    gap: 0;
+  }
+
+  .app-header__account-info {
+    display: none;
+  }
+
+  .app-header__tools {
+    gap: 8px;
+  }
+
+  .app-header__location {
+    flex: 0 0 auto;
+    width: 46px;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .app-header__location span {
+    display: none;
+  }
+
+  .app-header__search {
+    flex: 1;
+  }
+}

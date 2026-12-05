@@ -1,228 +1,31 @@
+
 .app-layout {
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 80px;
-  padding: 20px 5%;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.app-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #1f2937;
-  font-size: 20px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-logo__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #dff4e5;
-  color: #237547;
-  font-size: 14px;
-}
-
-.app-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.app-navigation__link {
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #4b5563;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-}
-
-.app-navigation__link:hover {
-  background: #f3f4f6;
-}
-
-.app-navigation__link--active {
-  background: #e5f5e9;
-  color: #237547;
-  font-weight: 600;
+  min-height: 100vh;
 }
 
 .app-content {
+  box-sizing: border-box;
   flex: 1;
   width: 100%;
   max-width: none;
   margin: 0 auto;
   padding: 16px 24px;
-  box-sizing: border-box;
 }
 
 .app-footer {
   padding: 20px 24px;
   border-top: 1px solid #e5e7eb;
-  color: #6b7280;
-  text-align: center;
-  font-size: 14px;
-}
-
-@media (max-width: 640px) {
-  .app-header {
-    min-height: 80px;
-    padding: 16px 5%;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .app-navigation {
-    width: 100%;
-  }
-
-  .app-navigation__link {
-    padding: 9px 10px;
-    font-size: 14px;
-  }
-
-  .app-content {
-    padding: 16px 16px;
-  }
-}
-
-/* Кнопка авторизации */
-
-.app-login-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  min-width: 112px;
-  height: 44px;
-  padding: 0 20px;
-
-  border: 1px solid #00695c;
-  border-radius: 10px;
-  background: #00695c;
-
-  color: #ffffff;
-  font-family: 'HSE Sans', sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-.app-login-button:hover {
-  border-color: #00574d;
-  background: #00574d;
-}
-
-.app-login-button:focus-visible {
-  outline: 2px solid #00695c;
-  outline-offset: 3px;
-}
-
-@media (max-width: 640px) {
-  .app-login-button {
-    align-self: flex-start;
-  }
-}
-
-/* Авторизованный пользователь */
-
-.app-user {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.app-user__name {
-  color: #212121;
-  font-family: 'Gilroy', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.app-login-button--logout {
-  border-color: #e0e0e0;
   background: #ffffff;
-  color: #212121;
-}
 
-.app-login-button--logout:hover {
-  border-color: #d0d5dd;
-  background: #f4f4f4;
-}
-
-.app-login-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Ошибка авторизации */
-
-.app-auth-error {
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-
-  border: 1px solid #f3b4b4;
-  border-radius: 10px;
-  background: #fff1f1;
-
-  color: #b42318;
-  font-family: 'Gilroy', sans-serif;
+  color: #6b7280;
   font-size: 14px;
-  line-height: 20px;
+  text-align: center;
 }
 
-.app-user-profile {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #00695c;
-  text-decoration: none;
-}
-
-.app-user-profile:hover .app-user__name {
-  text-decoration: underline;
-}
-
-.app-user-profile__avatar,
-.app-user-profile__initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 40px;
-
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.app-user-profile__avatar {
-  object-fit: cover;
-}
-
-.app-user-profile__initials {
-  background: #f2ffc5;
-  color: #00695c;
-  font-family: 'Gilroy', sans-serif;
-  font-size: 15px;
-  font-weight: 600;
+@media (max-width: 640px) {
+  .app-content {
+    padding: 16px;
+  }
 }

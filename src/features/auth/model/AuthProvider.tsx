@@ -15,7 +15,11 @@ import {
   logoutVk,
 } from '../api/vkId.ts';
 
+import type { AuthUserUpdates } from './authContext.ts';
+
 import type { VkAuthSession } from '../api/vkId.ts';
+
+import { getOrCreateUserProfile } from '../../../entities/user/api.ts';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -115,13 +119,48 @@ export function AuthProvider({
           );
         }
 
-        const result = await completeVkLogin(
+        const vkSession = await completeVkLogin(
           code,
           deviceId,
         );
 
-        setSession(result);
+        // По умолчанию используем данные из VK ID.
+        let sessionWithProfile = vkSession;
+
+        try {
+          // Загружаем сохранённый профиль или создаём новый.
+          const savedProfile = await getOrCreateUserProfile({
+            id: vkSession.user.id,
+            firstName: vkSession.user.firstName,
+            lastName: vkSession.user.lastName,
+            email: vkSession.user.email,
+            avatar: vkSession.user.avatar,
+          });
+
+          // Приоритет у данных, сохранённых пользователем.
+          sessionWithProfile = {
+            ...vkSession,
+
+            user: {
+              ...vkSession.user,
+              firstName: savedProfile.firstName,
+              lastName: savedProfile.lastName,
+              email: savedProfile.email || null,
+              avatar: savedProfile.avatar ?? vkSession.user.avatar,
+            },
+          };
+        } catch (profileError) {
+          // Если API временно недоступен, не блокируем вход через VK.
+          console.error(
+            'Не удалось загрузить сохранённый профиль:',
+            profileError,
+          );
+        }
+
+        // Обновляем состояние авторизации уже с данными профиля.
+        setSession(sessionWithProfile);
         setError(null);
+
       } catch (authError) {
         console.error(
           'VK ID callback error:',
@@ -140,6 +179,25 @@ export function AuthProvider({
 
     void processVkCallback();
   }, []);
+
+  const updateUser = useCallback(
+    (updates: AuthUserUpdates) => {
+      setSession((currentSession) => {
+        if (!currentSession) {
+          return currentSession;
+        }
+
+        return {
+          ...currentSession,
+          user: {
+            ...currentSession.user,
+            ...updates,
+          },
+        };
+      });
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     const accessToken = session?.accessToken;
@@ -168,6 +226,7 @@ export function AuthProvider({
         user: session?.user ?? null,
         isLoading,
         error,
+        updateUser,
         logout,
       }}
     >

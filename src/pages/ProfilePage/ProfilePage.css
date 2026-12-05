@@ -409,3 +409,51 @@
     width: 100%;
   }
 }
+
+
+/* Состояния загрузки и ошибки */
+
+.profile-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: min(800px, 100%);
+  min-height: 220px;
+  margin: 24px auto;
+  padding: 24px;
+  gap: 16px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+
+  color: #757575;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 15px;
+}
+
+/* Кнопка сохранения */
+
+.profile-save-button {
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.profile-save-button:not(:disabled) {
+  opacity: 1;
+}
+
+.profile-save-button:not(:disabled):hover {
+  background: #00574d;
+}
+
+.profile-save-button:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: 3px;
+}
+
+.profile-save-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

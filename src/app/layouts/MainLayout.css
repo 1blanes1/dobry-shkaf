@@ -100,3 +100,129 @@
     padding: 16px 16px;
   }
 }
+
+/* Кнопка авторизации */
+
+.app-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  min-width: 112px;
+  height: 44px;
+  padding: 0 20px;
+
+  border: 1px solid #00695c;
+  border-radius: 10px;
+  background: #00695c;
+
+  color: #ffffff;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.app-login-button:hover {
+  border-color: #00574d;
+  background: #00574d;
+}
+
+.app-login-button:focus-visible {
+  outline: 2px solid #00695c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .app-login-button {
+    align-self: flex-start;
+  }
+}
+
+/* Авторизованный пользователь */
+
+.app-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-user__name {
+  color: #212121;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.app-login-button--logout {
+  border-color: #e0e0e0;
+  background: #ffffff;
+  color: #212121;
+}
+
+.app-login-button--logout:hover {
+  border-color: #d0d5dd;
+  background: #f4f4f4;
+}
+
+.app-login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ошибка авторизации */
+
+.app-auth-error {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+
+  border: 1px solid #f3b4b4;
+  border-radius: 10px;
+  background: #fff1f1;
+
+  color: #b42318;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.app-user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #00695c;
+  text-decoration: none;
+}
+
+.app-user-profile:hover .app-user__name {
+  text-decoration: underline;
+}
+
+.app-user-profile__avatar,
+.app-user-profile__initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.app-user-profile__avatar {
+  object-fit: cover;
+}
+
+.app-user-profile__initials {
+  background: #f2ffc5;
+  color: #00695c;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}

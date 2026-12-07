@@ -1,0 +1,188 @@
+/* Боковая панель */
+
+.profile-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.profile-sidebar__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Вернуться */
+
+.profile-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #212121;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.profile-back-link:hover {
+  color: #00695c;
+}
+
+/* Заголовок */
+
+.profile-sidebar__title {
+  margin: 0;
+  color: #212121;
+
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+/* Информация о пользователе */
+
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 260px;
+  max-width: 100%;
+  margin-top: 40px;
+  gap: 10px;
+}
+
+.profile-summary__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: 70px;
+  height: 70px;
+  border-radius: 20px;
+
+  object-fit: cover;
+}
+
+.profile-summary__avatar--initials {
+  background: #f2ffc5;
+  color: #00695c;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.profile-summary__name {
+  margin: 0;
+  color: #000000;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/* Навигация */
+
+.profile-sidebar__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 177px;
+  margin-top: 32px;
+  gap: 15px;
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  gap: 10px;
+
+  border: none;
+  background: transparent;
+  color: #212121;
+
+  font-family: 'Gilroy', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profile-menu-item svg {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  color: #212121;
+}
+
+.profile-menu-item--active {
+  color: #00695c;
+  font-weight: 700;
+}
+
+.profile-menu-item--active svg {
+  color: #00695c;
+}
+
+.profile-menu-item:disabled {
+  opacity: 0.97;
+  cursor: default;
+}
+
+.profile-menu-item--logout {
+  margin-top: 24px;
+  color: #757575;
+}
+
+.profile-menu-item--logout svg {
+  color: #757575;
+}
+
+/* Адаптивность */
+
+@media (max-width: 760px) {
+  .profile-summary {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+    gap: 12px;
+  }
+
+  .profile-sidebar__menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-top: 24px;
+    gap: 16px;
+  }
+
+  .profile-menu-item {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .profile-menu-item--logout {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-sidebar__menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

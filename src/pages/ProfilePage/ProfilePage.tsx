@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 
@@ -6,18 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { Alert, Button } from '@mui/material';
 
-import { Link, Navigate } from 'react-router-dom';
-
-import {
-  ArrowBackRounded,
-  PersonOutlineRounded,
-  ShoppingBagOutlined,
-  EmojiEventsOutlined,
-  SwapHorizRounded,
-  FavoriteBorderRounded,
-  ChatBubbleOutlineRounded,
-  LogoutRounded,
-} from '@mui/icons-material';
+import { Navigate } from 'react-router-dom';
 
 import {
   getOrCreateUserProfile,
@@ -30,6 +18,8 @@ import type {
 } from '../../entities/user/types.ts';
 
 import { useAuth } from '../../features/auth/model/useAuth.ts';
+
+import { ProfileSidebar } from '../../widgets/ProfileSidebar/ProfileSidebar.tsx';
 
 import './ProfilePage.css';
 
@@ -107,117 +97,15 @@ function ProfileForm({
     updateMutation.mutate(form);
   };
 
-  const initials =
-    `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`
-      .toUpperCase() || 'П';
-
-  const fullName =
-    `${profile.firstName} ${profile.lastName}`.trim() ||
-    'Пользователь';
-
   return (
     <>
       <section className="profile-page">
         {/* Боковая панель */}
-        <aside className="profile-sidebar">
-          <div className="profile-sidebar__top">
-            <Link to="/" className="profile-back-link">
-              <ArrowBackRounded fontSize="small" />
-              <span>Вернуться</span>
-            </Link>
-
-            <h1 className="profile-sidebar__title">
-              Личный кабинет
-            </h1>
-          </div>
-
-          {/* Информация о пользователе */}
-          <div className="profile-summary">
-            {profile.avatar ? (
-              <img
-                className="profile-summary__avatar"
-                src={profile.avatar}
-                alt={`Аватар пользователя ${fullName}`}
-              />
-            ) : (
-              <div className="profile-summary__avatar profile-summary__avatar--initials">
-                {initials}
-              </div>
-            )}
-
-            <p className="profile-summary__name">
-              {fullName}
-            </p>
-          </div>
-
-          {/* Навигация личного кабинета */}
-          <nav
-            className="profile-sidebar__menu"
-            aria-label="Разделы личного кабинета"
-          >
-            <div
-              className="profile-menu-item profile-menu-item--active"
-              aria-current="page"
-            >
-              <PersonOutlineRounded />
-              <span>Мои данные</span>
-            </div>
-
-            <button
-              type="button"
-              className="profile-menu-item"
-              disabled
-            >
-              <ShoppingBagOutlined />
-              <span>Мои объявления</span>
-            </button>
-
-            <button
-              type="button"
-              className="profile-menu-item"
-              disabled
-            >
-              <EmojiEventsOutlined />
-              <span>Достижения</span>
-            </button>
-
-            <button
-              type="button"
-              className="profile-menu-item"
-              disabled
-            >
-              <SwapHorizRounded />
-              <span>История обмена</span>
-            </button>
-
-            <button
-              type="button"
-              className="profile-menu-item"
-              disabled
-            >
-              <FavoriteBorderRounded />
-              <span>Избранные</span>
-            </button>
-
-            <button
-              type="button"
-              className="profile-menu-item"
-              disabled
-            >
-              <ChatBubbleOutlineRounded />
-              <span>Чаты</span>
-            </button>
-
-            <button
-              type="button"
-              className="profile-menu-item profile-menu-item--logout"
-              onClick={() => void onLogout()}
-            >
-              <LogoutRounded />
-              <span>Выйти</span>
-            </button>
-          </nav>
-        </aside>
+        <ProfileSidebar
+          profile={profile}
+          activeSection="data"
+          onLogout={onLogout}
+        />
 
         {/* Основное содержимое */}
         <div className="profile-content">
@@ -397,7 +285,12 @@ function ProfileForm({
 }
 
 export function ProfilePage() {
-  const { user, logout, updateUser } = useAuth();
+  const {
+    user,
+    isLoading: isAuthLoading,
+    logout,
+    updateUser,
+  } = useAuth();
 
   const profileQuery = useQuery({
     queryKey: ['user-profile', user?.id],
@@ -419,6 +312,16 @@ export function ProfilePage() {
     },
   });
 
+  // Ожидаем восстановления авторизации после перезагрузки страницы.
+  if (isAuthLoading) {
+    return (
+      <div className="profile-state" role="status">
+        Восстанавливаем авторизацию...
+      </div>
+    );
+  }
+
+  // Если пользователь не авторизован, перенаправляем на главную.
   if (!user) {
     return <Navigate to="/" replace />;
   }

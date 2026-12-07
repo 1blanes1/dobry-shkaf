@@ -3,11 +3,13 @@ import { Alert } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
 import { getPointById } from '../../entities/collection-point/api.ts';
+import { getStock } from '../../entities/point-work/api.ts';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
 import { PointForm } from '../../features/point-work/PointForm.tsx';
 import { ShiftCalendar } from '../../features/point-work/shifts.tsx';
 import { TeamManager } from '../../features/point-work/TeamManager.tsx';
-import { ComingSoon } from '../../shared/ui/ComingSoon.tsx';
+import { TeamChat } from '../../features/point-work/TeamChat.tsx';
+import { OperationsList, PointPicker, PointReportView, StockTable, WriteOffForm } from '../../features/point-work/warehouse.tsx';
 import { RoleHero } from '../../shared/ui/RoleHero.tsx';
 
 function useOrganizerPoints() {
@@ -79,35 +81,74 @@ export function OrganizerShiftsPage() {
   );
 }
 
+function usePickedPoint() {
+  const points = useOrganizerPoints();
+  const [pointId, setPointId] = useState<number | null>(null);
+  const current = points.find((point) => point.id === pointId) ?? points[0];
+  return { points, current, picker: <PointPicker points={points} value={current?.id} onChange={setPointId} /> };
+}
+
 export function OrganizerWarehousePage() {
+  const { current, picker } = usePickedPoint();
+  const stock = useQuery({
+    queryKey: ['stock', current?.id],
+    queryFn: () => getStock(current!.id),
+    enabled: Boolean(current),
+  });
+  const left = (stock.data ?? []).reduce((sum, row) => sum + row.items_left, 0);
+  const weight = (stock.data ?? []).reduce((sum, row) => sum + row.weight_left_kg, 0);
+
   return (
-    <ComingSoon
-      badge="Организатор"
-      title="Учёт вещей и склад"
-      text="Остатки по категориям и история операций пункта."
-      items={['остатки вещей по категориям и состоянию', 'история приёмов, выдач и списаний', 'карточка вещи']}
-    />
+    <section>
+      <RoleHero
+        badge={current ? `Пункт «${current.name}»` : 'Организатор'}
+        title="Учёт вещей и склад"
+        text="Остатки по категориям, история приёмов, выдач и списаний."
+        stats={[
+          { label: 'Вещей на складе', value: stock.data ? left : '—' },
+          { label: 'Вес, кг', value: stock.data ? weight.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) : '—' },
+        ]}
+        action={picker}
+      />
+      {current && (
+        <div className="report" key={current.id}>
+          <StockTable pointId={current.id} />
+          <div className="panels">
+            <OperationsList pointId={current.id} />
+            <WriteOffForm pointId={current.id} />
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
 export function OrganizerChatPage() {
+  const { current, picker } = usePickedPoint();
   return (
-    <ComingSoon
-      badge="Организатор"
-      title="Чат команды"
-      text="Общение с волонтёрами пункта."
-      items={['общий чат команды пункта', 'личные сообщения с волонтёрами', 'список участников чата']}
-    />
+    <section>
+      <RoleHero
+        badge="Организатор"
+        title="Чат команды"
+        text="Общение с волонтёрами пункта. Сообщения приходят сразу, без перезагрузки страницы."
+        action={picker}
+      />
+      {current && <TeamChat key={current.id} pointId={current.id} pointName={current.name} />}
+    </section>
   );
 }
 
 export function OrganizerReportsPage() {
+  const { current, picker } = usePickedPoint();
   return (
-    <ComingSoon
-      badge="Организатор"
-      title="Отчёты пункта"
-      text="Сколько вещей принято и выдано, сколько смен проведено."
-      items={['приём и выдача по периодам', 'экоэффект пункта', 'посещаемость смен волонтёрами']}
-    />
+    <section>
+      <RoleHero
+        badge={current ? `Пункт «${current.name}»` : 'Организатор'}
+        title="Отчёты пункта"
+        text="Сколько вещей принято и выдано, сколько смен проведено и какой экоэффект."
+        action={picker}
+      />
+      {current && <PointReportView key={current.id} pointId={current.id} />}
+    </section>
   );
 }

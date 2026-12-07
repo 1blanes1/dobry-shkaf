@@ -7,7 +7,6 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import MoveToInboxOutlinedIcon from '@mui/icons-material/MoveToInboxOutlined';
 import OutboxOutlinedIcon from '@mui/icons-material/OutboxOutlined';
@@ -26,6 +25,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
 import { useRole } from '../../entities/session/RoleProvider.tsx';
 import { ROLE_HOME, ROLE_LABELS, type ViewRole } from '../../entities/session/roles.ts';
+import { NotificationBell } from '../../features/notifications/NotificationBell.tsx';
 import './MainLayout.css';
 
 interface NavItem {
@@ -244,11 +244,7 @@ export function MainLayout() {
               )}
             </>
           )}
-          {user && (
-            <span className="header-icon header-icon--muted" title="Уведомления появятся на следующем этапе">
-              <NotificationsNoneRoundedIcon />
-            </span>
-          )}
+          {user && <NotificationBell />}
           <AccountMenu />
         </div>
       </header>

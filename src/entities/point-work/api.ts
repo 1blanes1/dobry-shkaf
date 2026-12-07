@@ -160,3 +160,108 @@ export async function checkIn(shiftId: number): Promise<Shift> {
 export async function checkOut(shiftId: number): Promise<Shift> {
   return (await http.post<Shift>(`/shifts/${shiftId}/check-out`)).data;
 }
+
+// --- Склад: остатки, выдача, списание, история, отчёт ---
+
+export interface StockItem {
+  category_id: number;
+  category: string;
+  category_name: string;
+  items_in: number;
+  items_issued: number;
+  items_written_off: number;
+  items_left: number;
+  weight_left_kg: number;
+}
+
+export type OperationKind = 'intake' | 'issue' | 'writeoff';
+
+export interface StockOperation {
+  kind: OperationKind;
+  id: number;
+  created_at: string;
+  user_id: number | null;
+  user_name: string;
+  staff_name: string;
+  items_count: number;
+  weight_kg: number;
+  points: number;
+  description: string;
+}
+
+export interface StockItemInput {
+  category_id: number;
+  weight_kg?: number;
+}
+
+export interface PointReport {
+  date_from: string;
+  date_to: string;
+  intakes: number;
+  intake_items: number;
+  intake_kg: number;
+  points_awarded: number;
+  issues: number;
+  issued_items: number;
+  points_spent: number;
+  writeoffs: number;
+  shifts: number;
+  shift_signups: number;
+  check_ins: number;
+  eco_mass_kg: number;
+  eco_co2_kg: number;
+  eco_water_l: number;
+}
+
+export async function getStock(pointId: number): Promise<StockItem[]> {
+  return (await http.get<StockItem[]>(`/points/${pointId}/stock`)).data;
+}
+
+export async function getOperations(pointId: number): Promise<StockOperation[]> {
+  return (await http.get<StockOperation[]>(`/points/${pointId}/operations`)).data;
+}
+
+export async function createIssue(
+  pointId: number,
+  userId: number,
+  items: StockItemInput[],
+  pointsCost: number,
+): Promise<{ id: number; points_spent: number }> {
+  return (
+    await http.post<{ id: number; points_spent: number }>(`/points/${pointId}/issues`, {
+      user_id: userId,
+      items,
+      points_cost: pointsCost,
+    })
+  ).data;
+}
+
+export async function createWriteOff(pointId: number, items: StockItemInput[], reason: string): Promise<{ id: number }> {
+  return (await http.post<{ id: number }>(`/points/${pointId}/writeoffs`, { items, reason })).data;
+}
+
+export async function getReport(pointId: number, dateFrom: string, dateTo: string): Promise<PointReport> {
+  return (
+    await http.get<PointReport>(`/points/${pointId}/report`, { params: { date_from: dateFrom, date_to: dateTo } })
+  ).data;
+}
+
+// --- Чат команды пункта ---
+
+export interface TeamMessage {
+  id: number;
+  sender_id: number;
+  sender_name: string;
+  text: string;
+  created_at: string;
+}
+
+/** Последние сообщения в хронологическом порядке */
+export async function getTeamMessages(pointId: number): Promise<TeamMessage[]> {
+  const response = await http.get<TeamMessage[]>(`/points/${pointId}/team-chat`, { params: { page_size: 100 } });
+  return [...response.data].reverse();
+}
+
+export async function sendTeamMessage(pointId: number, text: string): Promise<TeamMessage> {
+  return (await http.post<TeamMessage>(`/points/${pointId}/team-chat`, { text })).data;
+}

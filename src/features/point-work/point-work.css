@@ -469,3 +469,191 @@
   gap: 8px;
   margin-top: 6px;
 }
+
+/* Склад, история, отчёт */
+
+.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.stock-table th,
+.stock-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: right;
+}
+
+.stock-table th:first-child,
+.stock-table td:first-child {
+  text-align: left;
+}
+
+.stock-table th {
+  color: #607d8b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ops-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ops-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.ops-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ops-meta {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ops-kind {
+  flex-shrink: 0;
+  width: 84px;
+  padding: 3px 0;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ops-kind--intake { background: #e0f2ef; color: #00695c; }
+.ops-kind--issue { background: #f2ffc5; color: #4b6100; }
+.ops-kind--writeoff { background: #fdecea; color: #b42318; }
+
+.ops-points {
+  font-weight: 700;
+  color: #b42318;
+  white-space: nowrap;
+}
+
+.ops-points--plus {
+  color: #237547;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f7f7f5;
+}
+
+.stat-card__value {
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: #00695c;
+}
+
+.stat-card__label {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+/* Чат команды */
+
+.team-chat {
+  display: flex;
+  flex-direction: column;
+  height: min(70vh, 640px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.team-chat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.team-chat__head h2 {
+  margin: 0;
+}
+
+.team-chat__status {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+.team-chat__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  background: #fafaf7;
+}
+
+.team-msg {
+  align-self: flex-start;
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.team-msg--mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: #e0f2ef;
+}
+
+.team-msg__author {
+  display: block;
+  color: #00695c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.team-msg__text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.team-msg__time {
+  display: block;
+  margin-top: 2px;
+  color: #90a4ae;
+  font-size: 11px;
+  text-align: right;
+}
+
+.team-chat__form {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid #f0f0f0;
+}

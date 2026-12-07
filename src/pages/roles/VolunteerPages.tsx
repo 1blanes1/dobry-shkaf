@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { MenuItem, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 
-import { getMyShifts } from '../../entities/point-work/api.ts';
+import { getMyShifts, getStock } from '../../entities/point-work/api.ts';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
 import { IntakeForm } from '../../features/point-work/IntakeForm.tsx';
 import { ShiftCalendar } from '../../features/point-work/shifts.tsx';
-import { ComingSoon } from '../../shared/ui/ComingSoon.tsx';
+import { TeamChat } from '../../features/point-work/TeamChat.tsx';
+import { IssueForm, OperationsList, PointPicker } from '../../features/point-work/warehouse.tsx';
 import { RoleHero } from '../../shared/ui/RoleHero.tsx';
 
 function useMyPoints() {
@@ -69,27 +70,49 @@ export function VolunteerIntakePage() {
 }
 
 export function VolunteerIssuePage() {
+  const points = useMyPoints();
+  const [pointId, setPointId] = useState<number | null>(null);
+  const current = points.find((point) => point.id === pointId) ?? points[0];
+  const stock = useQuery({
+    queryKey: ['stock', current?.id],
+    queryFn: () => getStock(current!.id),
+    enabled: Boolean(current),
+  });
+  const left = (stock.data ?? []).reduce((sum, row) => sum + row.items_left, 0);
+
   return (
-    <ComingSoon
-      badge="Волонтёр"
-      title="Выдача товаров из пункта"
-      text="Оформление выдачи вещей участникам за эко-баллы и бесплатно."
-      items={[
-        'регистрация заказов на выдачу и поиск участника по ID',
-        'выбор вещей со склада пункта и списание баллов',
-        'список выданного за смену',
-      ]}
-    />
+    <section>
+      <RoleHero
+        badge={current ? `Пункт «${current.name}»` : 'Волонтёр'}
+        title="Выдача товаров из пункта"
+        text="Выдавайте вещи со склада участникам — бесплатно или за эко-баллы."
+        stats={[{ label: 'Вещей на складе', value: stock.data ? left : '—' }]}
+        action={<PointPicker points={points} value={current?.id} onChange={setPointId} />}
+      />
+      {current && (
+        <div className="panels">
+          <IssueForm key={current.id} pointId={current.id} />
+          <OperationsList pointId={current.id} limit={15} />
+        </div>
+      )}
+    </section>
   );
 }
 
 export function VolunteerChatPage() {
+  const points = useMyPoints();
+  const [pointId, setPointId] = useState<number | null>(null);
+  const current = points.find((point) => point.id === pointId) ?? points[0];
+
   return (
-    <ComingSoon
-      badge="Волонтёр"
-      title="Чат волонтёров"
-      text="Общий чат команды пункта и личные сообщения с организатором."
-      items={['чат команды пункта', 'личные сообщения с организатором', 'уведомления о новых сообщениях']}
-    />
+    <section>
+      <RoleHero
+        badge="Волонтёр"
+        title="Чат волонтёров"
+        text="Общий чат команды пункта: договаривайтесь о сменах и приёме вещей."
+        action={<PointPicker points={points} value={current?.id} onChange={setPointId} />}
+      />
+      {current && <TeamChat key={current.id} pointId={current.id} pointName={current.name} />}
+    </section>
   );
 }

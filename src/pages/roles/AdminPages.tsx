@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, Chip, MenuItem, TextField } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -17,9 +17,22 @@ import { PointForm } from '../../features/point-work/PointForm.tsx';
 import { TeamManager } from '../../features/point-work/TeamManager.tsx';
 import { ModerationPage } from '../ModerationPage/ModerationPage.tsx';
 import { getErrorMessage } from '../../shared/api/http.ts';
-import { ComingSoon } from '../../shared/ui/ComingSoon.tsx';
+import { Link } from 'react-router-dom';
+
+import {
+  decideComplaint,
+  getAnalytics,
+  getComplaints,
+  getIntegrations,
+  type Complaint,
+  type ComplaintDecisionDto,
+  type ComplaintStatus,
+  type Integration,
+} from '../../entities/admin/api.ts';
+import { chatSocketUrl } from '../../entities/chat/api.ts';
 import { RoleHero } from '../../shared/ui/RoleHero.tsx';
 
+import '../../features/point-work/point-work.css';
 import './AdminPages.css';
 
 // --- Пункты -------------------------------------------------------------------
@@ -230,35 +243,291 @@ export function AdminListingsPage() {
   return <ModerationPage />;
 }
 
-export function AdminComplaintsPage() {
+// --- Жалобы ------------------------------------------------------------------
+
+const COMPLAINT_TABS: { value: ComplaintStatus; label: string }[] = [
+  { value: 'open', label: 'Новые' },
+  { value: 'resolved', label: 'Приняты меры' },
+  { value: 'rejected', label: 'Отклонены' },
+];
+
+function ComplaintCard({ complaint }: { complaint: Complaint }) {
+  const queryClient = useQueryClient();
+  const [comment, setComment] = useState('');
+  const decision = useMutation({
+    mutationFn: (data: ComplaintDecisionDto) => decideComplaint(complaint.id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-complaints'] }),
+  });
+  const decide = (data: ComplaintDecisionDto) => decision.mutate({ ...data, comment: comment.trim() });
+
   return (
-    <ComingSoon
-      badge="Администратор"
-      title="Жалобы и отзывы"
-      text="Разбор жалоб на объявления и пользователей, проверка спорных отзывов."
-      items={['очередь обращений с фильтрами', 'карточка жалобы и решение', 'проверка отзывов']}
-    />
+    <div className="panel complaint">
+      <div className="complaint__head">
+        <Link to={`/listings/${complaint.listing_id}`} target="_blank">
+          {complaint.listing_title}
+        </Link>
+        <Chip size="small" label={LISTING_STATUS_LABELS[complaint.listing_status] ?? complaint.listing_status} />
+      </div>
+      <p className="complaint__text">«{complaint.text}»</p>
+      <p className="panel-muted">
+        {complaint.author_name} (ID {complaint.author_id}) ·{' '}
+        {new Date(complaint.created_at).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}
+      </p>
+      {complaint.status === 'open' ? (
+        <>
+          <TextField
+            fullWidth
+            size="small"
+            label="Ответ автору жалобы (обязателен при блокировке)"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+          />
+          <div className="complaint__actions">
+            <Button
+              variant="contained"
+              color="error"
+              disabled={!comment.trim() || decision.isPending}
+              onClick={() => decide({ decision: 'resolve', block_listing: true })}
+            >
+              Заблокировать объявление
+            </Button>
+            <Button variant="outlined" disabled={decision.isPending} onClick={() => decide({ decision: 'resolve' })}>
+              Меры приняты
+            </Button>
+            <Button color="inherit" disabled={decision.isPending} onClick={() => decide({ decision: 'reject' })}>
+              Отклонить
+            </Button>
+          </div>
+          {decision.isError && <Alert severity="error" sx={{ mt: 1 }}>{getErrorMessage(decision.error)}</Alert>}
+        </>
+      ) : (
+        complaint.resolution && <p className="panel-muted">Ответ: {complaint.resolution}</p>
+      )}
+    </div>
   );
 }
 
-export function AdminAnalyticsPage() {
+const LISTING_STATUS_LABELS: Record<string, string> = {
+  draft: 'черновик',
+  pending: 'на проверке',
+  active: 'опубликовано',
+  rejected: 'отклонено',
+  blocked: 'заблокировано',
+  completed: 'отдано',
+  archived: 'удалено владельцем',
+};
+
+export function AdminComplaintsPage() {
+  const [status, setStatus] = useState<ComplaintStatus>('open');
+  const complaints = useQuery({ queryKey: ['admin-complaints', status], queryFn: () => getComplaints(status) });
+  const openCount = useQuery({ queryKey: ['admin-complaints', 'open'], queryFn: () => getComplaints('open') });
+
   return (
-    <ComingSoon
-      badge="Администратор"
-      title="Аналитика платформы"
-      text="Сводка по пунктам, объявлениям, обменам и экоэффекту."
-      items={['число пунктов, объявлений и обменов', 'экоэффект платформы: кг, CO₂, вода', 'лидеры среди пунктов']}
-    />
+    <section>
+      <RoleHero
+        badge="Администратор"
+        title="Жалобы и отзывы"
+        text="Жалобы участников на объявления. Автор жалобы получит уведомление о решении."
+        stats={[{ label: 'Новых жалоб', value: openCount.data?.length ?? '—' }]}
+      />
+      <div className="admin-search">
+        {COMPLAINT_TABS.map((tab) => (
+          <Chip
+            key={tab.value}
+            label={tab.label}
+            onClick={() => setStatus(tab.value)}
+            color={status === tab.value ? 'primary' : 'default'}
+            variant={status === tab.value ? 'filled' : 'outlined'}
+          />
+        ))}
+      </div>
+      {complaints.isError && <Alert severity="error">{getErrorMessage(complaints.error)}</Alert>}
+      {complaints.isSuccess && complaints.data.length === 0 && <p className="panel-muted">Жалоб нет.</p>}
+      <div className="admin-users">
+        {(complaints.data ?? []).map((complaint) => (
+          <ComplaintCard key={complaint.id} complaint={complaint} />
+        ))}
+      </div>
+    </section>
   );
+}
+
+// --- Аналитика ---------------------------------------------------------------
+
+const num = (value: number) => value.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+
+export function AdminAnalyticsPage() {
+  const analytics = useQuery({ queryKey: ['admin-analytics'], queryFn: getAnalytics });
+  const data = analytics.data;
+  const listingsTotal = data ? Object.values(data.listings_by_status).reduce((sum, value) => sum + value, 0) : 0;
+
+  return (
+    <section>
+      <RoleHero
+        badge="Администратор"
+        title="Аналитика платформы"
+        text="Сводка по участникам, пунктам, объявлениям, обменам и экоэффекту."
+        stats={
+          data
+            ? [
+                { label: 'Участников', value: num(data.users) },
+                { label: 'Пунктов', value: num(data.points) },
+                { label: 'Объявлений', value: num(listingsTotal) },
+                { label: 'Обменов завершено', value: num(data.exchanges_completed) },
+              ]
+            : undefined
+        }
+      />
+      {analytics.isError && <Alert severity="error">{getErrorMessage(analytics.error)}</Alert>}
+      {data && (
+        <div className="report">
+          <div className="panel">
+            <h2>Экоэффект</h2>
+            <div className="stat-cards">
+              <div className="stat-card">
+                <span className="stat-card__value">{num(data.eco_mass_kg)}</span>
+                <span className="stat-card__label">кг текстиля сохранено</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-card__value">{num(data.eco_co2_kg)}</span>
+                <span className="stat-card__label">кг CO₂ не выброшено</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-card__value">{num(data.eco_water_l)}</span>
+                <span className="stat-card__label">литров воды сбережено</span>
+              </div>
+            </div>
+          </div>
+          <div className="panels">
+            <div className="panel">
+              <h2>Объявления</h2>
+              <ul className="admin-bars">
+                {Object.entries(data.listings_by_status).map(([key, value]) => (
+                  <li key={key}>
+                    <span>{LISTING_STATUS_LABELS[key] ?? key}</span>
+                    <span className="admin-bars__track">
+                      <span style={{ width: `${listingsTotal ? (value / listingsTotal) * 100 : 0}%` }} />
+                    </span>
+                    <strong>{value}</strong>
+                  </li>
+                ))}
+              </ul>
+              <p className="panel-muted" style={{ marginTop: 12 }}>
+                Обменов в процессе: {data.exchanges_in_progress} · открытых жалоб: {data.complaints_open}
+              </p>
+            </div>
+            <div className="panel">
+              <h2>Пункты-лидеры по приёму</h2>
+              <p className="panel-muted">
+                Всего приёмов: {num(data.intakes)}, принято {num(data.intake_kg)} кг
+              </p>
+              <ol className="admin-top">
+                {data.top_points.map((point) => (
+                  <li key={point.point_id}>
+                    <Link to={`/points/${point.point_id}`}>{point.name}</Link>
+                    <span className="panel-muted">
+                      {point.intakes} приёмов · {num(point.intake_kg)} кг
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// --- Интеграции --------------------------------------------------------------
+
+const STATUS_LABELS: Record<Integration['status'], string> = { ok: 'работает', warning: 'внимание', error: 'ошибка' };
+
+/** Проверки, которые видны только из браузера: ключ карт и WebSocket */
+function useBrowserChecks(): Integration[] {
+  const [socket, setSocket] = useState<Integration>({
+    key: 'websocket',
+    name: 'WebSocket (чаты)',
+    status: 'warning',
+    detail: 'Проверяем подключение...',
+  });
+
+  useEffect(() => {
+    const url = chatSocketUrl();
+    if (!url) return;
+    const ws = new WebSocket(url);
+    const timer = window.setTimeout(() => {
+      setSocket((current) => ({ ...current, status: 'error', detail: 'Нет ответа за 5 секунд' }));
+      ws.close();
+    }, 5000);
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'ping' }));
+    ws.onmessage = () => {
+      window.clearTimeout(timer);
+      setSocket((current) => ({ ...current, status: 'ok', detail: 'Подключение установлено, сервер отвечает' }));
+      ws.close();
+    };
+    ws.onerror = () => {
+      window.clearTimeout(timer);
+      setSocket((current) => ({ ...current, status: 'error', detail: 'Не удалось подключиться' }));
+    };
+    return () => {
+      window.clearTimeout(timer);
+      ws.close();
+    };
+  }, []);
+
+  const mapsKey = import.meta.env.VITE_YANDEX_MAPS_API_KEY?.trim();
+  return [
+    {
+      key: 'yandex-maps',
+      name: 'Яндекс Карты',
+      status: mapsKey ? 'ok' : 'warning',
+      detail: mapsKey
+        ? 'Ключ задан — карта пунктов работает. Адреса ищутся через OpenStreetMap, если геокодер ключа недоступен.'
+        : 'Ключ VITE_YANDEX_MAPS_API_KEY не задан — карта не отображается',
+    },
+    socket,
+  ];
 }
 
 export function AdminIntegrationsPage() {
+  const integrations = useQuery({ queryKey: ['admin-integrations'], queryFn: getIntegrations });
+  const browser = useBrowserChecks();
+  const all = [...(integrations.data ?? []), ...browser];
+  const okCount = all.filter((item) => item.status === 'ok').length;
+
   return (
-    <ComingSoon
-      badge="Администратор"
-      title="Внешние интеграции"
-      text="Подключения к внешним сервисам: карты, уведомления, вход через VK."
-      items={['список подключений и их статус', 'карточка интеграции с настройками']}
-    />
+    <section>
+      <RoleHero
+        badge="Администратор"
+        title="Внешние интеграции"
+        text="Состояние сервисов, на которых работает платформа."
+        stats={[{ label: 'Работают', value: `${okCount} из ${all.length}` }]}
+        action={
+          <Button variant="contained" color="inherit" onClick={() => integrations.refetch()} sx={{ color: '#00695c' }}>
+            Проверить снова
+          </Button>
+        }
+      />
+      {integrations.isError && <Alert severity="error">{getErrorMessage(integrations.error)}</Alert>}
+      <div className="admin-users">
+        {all.map((item) => (
+          <div key={item.key} className="panel integration">
+            <span className={`integration__dot integration__dot--${item.status}`} />
+            <div className="admin-user__main">
+              <strong>{item.name}</strong>
+              <span className="panel-muted" style={{ margin: 0 }}>
+                {item.detail}
+              </span>
+            </div>
+            <Chip
+              size="small"
+              label={STATUS_LABELS[item.status]}
+              color={item.status === 'ok' ? 'success' : item.status === 'warning' ? 'warning' : 'error'}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

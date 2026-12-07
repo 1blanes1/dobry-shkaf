@@ -1,0 +1,50 @@
+.bell-button {
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bell-panel {
+  width: min(360px, 92vw);
+  max-height: 460px;
+  border-radius: 16px !important;
+}
+
+.bell-panel__head {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bell-panel__empty {
+  margin: 0;
+  padding: 16px;
+  color: #607d8b;
+}
+
+.bell-panel__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bell-panel__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 14px;
+}
+
+.bell-panel__list time {
+  color: #90a4ae;
+  font-size: 12px;
+}
+
+.bell-item--new {
+  background: #f2ffc5;
+}

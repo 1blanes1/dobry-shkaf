@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import type { TeamMessage } from '../point-work/api.ts';
 import { chatSocketUrl, type ChatMessage, type MessageNewEvent } from './api.ts';
+
+/** Событие WebSocket: новое сообщение в чате команды пункта */
+interface TeamMessageEvent {
+  type: 'team.message';
+  point_id: number;
+  message: TeamMessage;
+}
 
 const RECONNECT_DELAY_MS = 3000;
 
@@ -38,15 +46,25 @@ export function useChatSocket(enabled: boolean) {
           // Пока связи не было, могли прийти сообщения — забираем историю заново
           queryClient.invalidateQueries({ queryKey: ['chat-messages'] });
           queryClient.invalidateQueries({ queryKey: ['chats'] });
+          queryClient.invalidateQueries({ queryKey: ['team-chat'] });
         }
         wasConnected = true;
       };
 
       socket.onmessage = (event) => {
-        let data: MessageNewEvent;
+        let data: MessageNewEvent | TeamMessageEvent;
         try {
           data = JSON.parse(event.data);
         } catch {
+          return;
+        }
+        if (data.type === 'team.message') {
+          const { point_id: pointId, message } = data;
+          queryClient.setQueryData<TeamMessage[]>(['team-chat', pointId], (current) => {
+            if (!current) return current;
+            if (current.some((item) => item.id === message.id)) return current;
+            return [...current, message];
+          });
           return;
         }
         if (data.type !== 'message.new') {

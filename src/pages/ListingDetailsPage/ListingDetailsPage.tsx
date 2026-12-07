@@ -27,6 +27,7 @@ import type { ListingStatus } from '../../entities/listing/types.ts';
 import { startExchange } from '../../entities/exchange/api.ts';
 import { startChat } from '../../entities/chat/api.ts';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
+import { ComplaintButton } from '../../features/complaints/ComplaintButton.tsx';
 import { getErrorMessage } from '../../shared/api/http.ts';
 
 import './ListingDetailsPage.css';
@@ -242,6 +243,8 @@ export function ListingDetailsPage() {
               Баллы спишутся, когда вы оба подтвердите передачу вещи в профиле.
             </p>
           )}
+
+          {user && !isOwner && <ComplaintButton listingId={listing.id} />}
         </div>
       )}
 

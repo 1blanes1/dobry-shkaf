@@ -1,152 +1,278 @@
 .app-layout {
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
 }
+
+/* ==============================
+   Шапка (макет Figma: «шапки»)
+============================== */
 
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
-  min-height: 80px;
-  padding: 20px 5%;
+  min-height: 76px;
+  padding: 12px 4%;
+  border-bottom: 1px solid #eef0ec;
   background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
 }
 
-.app-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #1f2937;
+.header-logo {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  color: #00695c;
+  font-family: 'HSE Sans', sans-serif;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 0.95;
   text-decoration: none;
-  white-space: nowrap;
 }
 
-.app-logo__icon {
+.header-center {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Участник: каталог, поиск, город */
+
+.header-catalog {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #dff4e5;
-  color: #237547;
+  background: #00695c;
+  color: #ffffff;
+}
+
+.header-search {
+  display: flex;
+  flex: 0 1 360px;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: #f2ffc5;
+  color: #607d8b;
+}
+
+.header-search input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #212121;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.header-city {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: #f2ffc5;
+  color: #212121;
   font-size: 14px;
 }
 
-.app-navigation {
-  display: flex;
+/* Роли: навигация «таблетками» */
+
+.header-nav {
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.app-navigation__link {
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #4b5563;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-}
-
-.app-navigation__link:hover {
-  background: #f3f4f6;
-}
-
-.app-navigation__link--active {
-  background: #e5f5e9;
-  color: #237547;
-  font-weight: 600;
-}
-
-.app-navigation {
-  flex: 1;
-  justify-content: center;
-}
-
-.app-account {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.app-account__profile {
+.header-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 6px;
-  border-radius: 999px;
-  color: #1f2937;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: #f7f7f5;
+  color: #212121;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 
-.app-account__profile:hover,
-.app-account__profile.active {
-  background: #f3f4f6;
+.header-pill svg {
+  font-size: 18px;
 }
 
-.app-account__avatar {
+.header-pill:hover {
+  background: #f7f9ec;
+}
+
+.header-pill--active {
+  background: #f2ffc5;
+}
+
+/* Справа: иконки и аккаунт */
+
+.header-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: #237547;
-  color: #ffffff;
-  font-weight: 700;
+  color: #00695c;
+  transition: background 0.2s;
 }
 
-.app-account__name {
-  font-weight: 600;
+.header-icon:hover,
+.header-icon--active {
+  background: #f2ffc5;
 }
 
-.app-account__points {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #dff4e5;
-  color: #237547;
-  font-size: 13px;
-  font-weight: 600;
+.header-icon--muted {
+  cursor: default;
+  opacity: 0.6;
 }
 
-.app-account__logout {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
+.header-icon--muted:hover {
   background: transparent;
-  color: #6b7280;
+}
+
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.app-account__logout:hover {
-  background: #f3f4f6;
-  color: #1f2937;
+.header-account:hover {
+  background: #f7f9ec;
 }
 
-.app-account__login {
+.header-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f2ffc5;
+  color: #00695c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.header-avatar--volunteer {
+  background: #d6ecff;
+  color: #1e5a8a;
+}
+
+.header-avatar--organizer,
+.header-avatar--admin {
+  background: #e3f5d0;
+  color: #3c6b00;
+}
+
+.header-account__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.header-account__name {
+  color: #00695c;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.header-account__meta {
+  color: #607d8b;
+  font-size: 12px;
+}
+
+.header-login {
   padding: 10px 18px;
-  border-radius: 10px;
-  background: #237547;
+  border-radius: 20px;
+  background: #00695c;
   color: #ffffff;
+  font-family: 'HSE Sans', sans-serif;
   font-weight: 600;
   text-decoration: none;
 }
 
-.app-account__login:hover {
-  background: #1b5e38;
+.header-login:hover {
+  background: #00574d;
 }
+
+/* Меню аккаунта */
+
+.header-menu {
+  min-width: 260px;
+  border-radius: 16px !important;
+}
+
+.header-menu__title {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 10px;
+}
+
+.header-menu__title span {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+.header-menu__label {
+  padding: 10px 16px 4px;
+  color: #607d8b;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.header-menu__hint {
+  max-width: 260px;
+  padding: 4px 16px 10px;
+  color: #607d8b;
+  font-size: 12px;
+}
+
+/* ==============================
+   Содержимое и подвал
+============================== */
 
 .app-content {
   flex: 1;
   width: 100%;
-  max-width: none;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 32px 4%;
   box-sizing: border-box;
 }
 
@@ -158,29 +284,38 @@
   font-size: 14px;
 }
 
+.role-denied {
+  max-width: 560px;
+  margin: 40px auto;
+  text-align: center;
+}
+
 @media (max-width: 1100px) {
-  .app-account__name {
+  .header-account__text,
+  .header-city {
     display: none;
+  }
+
+  .header-pill span {
+    display: none;
+  }
+
+  .header-pill {
+    padding: 0 10px;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .app-header {
-    min-height: 80px;
-    padding: 16px 5%;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 16px;
   }
 
-  .app-navigation {
-    width: 100%;
+  .header-center {
+    order: 3;
+    flex-basis: 100%;
     justify-content: flex-start;
-  }
-
-  .app-navigation__link {
-    padding: 9px 10px;
-    font-size: 14px;
   }
 
   .app-content {

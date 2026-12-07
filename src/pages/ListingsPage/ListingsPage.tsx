@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@mui/material';
 
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { getListings } from '../../entities/listing/api.ts';
 
@@ -50,7 +50,14 @@ const initialFilters: ListingFilters = {
   exchangeType: 'all',
 };
 
+/** Поиск из шапки сайта приходит как ?q=…; при новом запросе фильтры начинаются заново */
 export function ListingsPage() {
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get('q') ?? '';
+  return <ListingsPageContent key={query} initialQuery={query} />;
+}
+
+function ListingsPageContent({ initialQuery }: { initialQuery: string }) {
   const {
     data: listings,
     isPending,
@@ -61,10 +68,10 @@ export function ListingsPage() {
   });
 
   const [draftFilters, setDraftFilters] =
-    useState<ListingFilters>(initialFilters);
+    useState<ListingFilters>({ ...initialFilters, searchQuery: initialQuery });
 
   const [appliedFilters, setAppliedFilters] =
-    useState<ListingFilters>(initialFilters);
+    useState<ListingFilters>({ ...initialFilters, searchQuery: initialQuery });
 
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 

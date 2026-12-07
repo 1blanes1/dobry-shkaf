@@ -1,0 +1,101 @@
+.role-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(143.79deg, #5e7901 18.05%, #00695c 76.85%);
+  color: #ffffff;
+}
+
+.role-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.role-hero__content {
+  max-width: 720px;
+}
+
+.role-hero__badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 12px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 20%);
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.role-hero h1 {
+  margin: 0;
+  color: #ffffff;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.role-hero p {
+  margin: 8px 0 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 14px;
+}
+
+.role-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.role-hero__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.role-hero__stat-label {
+  color: rgb(255 255 255 / 85%);
+  font-size: 13px;
+}
+
+.role-hero__stat-value {
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Белая карточка раздела под баннером */
+.panel {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.panel h2 {
+  margin: 0 0 14px;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.panel-muted {
+  margin: 0 0 12px;
+  color: #607d8b;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}

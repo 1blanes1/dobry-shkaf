@@ -12,6 +12,8 @@ interface ApiPoint {
   latitude: number;
   longitude: number;
   work_hours?: string;
+  has_ramp?: boolean;
+  has_parking?: boolean;
   exchange_formats?: string[];
   categories?: string[];
 }
@@ -34,6 +36,9 @@ function fromApi(point: ApiPoint): CollectionPoint {
     ),
     workingHours: point.work_hours || undefined,
     phone: point.phone || undefined,
+    hasRamp: point.has_ramp,
+    hasParking: point.has_parking,
+    allFormats: point.exchange_formats ?? [],
   };
 }
 

@@ -74,8 +74,63 @@ export async function removeTeamMember(pointId: number, userId: number): Promise
   await http.delete(`/points/${pointId}/team/${userId}`);
 }
 
-export async function getShifts(pointId: number): Promise<Shift[]> {
-  return (await http.get<Shift[]>(`/points/${pointId}/shifts`)).data;
+export async function getShifts(pointId: number, dateFrom?: string, dateTo?: string): Promise<Shift[]> {
+  return (
+    await http.get<Shift[]>(`/points/${pointId}/shifts`, {
+      params: { date_from: dateFrom, date_to: dateTo },
+    })
+  ).data;
+}
+
+// --- Пункты: создание и изменение (администратор, организатор своего пункта) ---
+
+export interface PointWriteDto {
+  name: string;
+  city: string;
+  address: string;
+  description: string;
+  phone: string;
+  latitude: number;
+  longitude: number;
+  work_hours: string;
+  has_ramp: boolean;
+  has_parking: boolean;
+  exchange_formats: string[];
+  categories: string[];
+}
+
+export async function createPoint(data: PointWriteDto): Promise<{ id: number }> {
+  return (await http.post<{ id: number }>('/points', data)).data;
+}
+
+export async function updatePoint(pointId: number, data: Partial<PointWriteDto>): Promise<{ id: number }> {
+  return (await http.patch<{ id: number }>(`/points/${pointId}`, data)).data;
+}
+
+export async function removePoint(pointId: number): Promise<void> {
+  await http.delete(`/points/${pointId}`);
+}
+
+// --- Пользователи (администратор) ---
+
+export interface AdminUser {
+  id: number;
+  phone: string;
+  first_name: string;
+  city: string;
+  role: 'user' | 'volunteer' | 'organizer' | 'admin';
+  is_admin: boolean;
+  memberships: { point_id: number; point_name: string; role: TeamRole }[];
+  date_joined: string;
+  is_active: boolean;
+}
+
+export async function getAdminUsers(q: string): Promise<AdminUser[]> {
+  return (await http.get<AdminUser[]>('/admin/users', { params: { q: q || undefined, page_size: 100 } })).data;
+}
+
+export async function setUserAdmin(userId: number, isAdmin: boolean): Promise<AdminUser> {
+  return (await http.patch<AdminUser>(`/admin/users/${userId}`, { is_admin: isAdmin })).data;
 }
 
 export async function getMyShifts(): Promise<Shift[]> {

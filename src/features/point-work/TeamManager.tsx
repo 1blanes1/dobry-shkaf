@@ -7,16 +7,18 @@ import { ME_QUERY_KEY } from '../../entities/session/queryKeys.ts';
 import type { TeamRole } from '../../entities/session/types.ts';
 import { getErrorMessage } from '../../shared/api/http.ts';
 
+import './point-work.css';
+
 const roleLabels: Record<TeamRole, string> = { volunteer: 'Волонтёр', organizer: 'Организатор' };
 
-interface TeamTabProps {
+interface TeamManagerProps {
   pointId: number;
   isAdmin: boolean;
   currentUserId: number;
 }
 
 /** Выдача ролей: организатор добавляет волонтёров, администратор — ещё и организаторов */
-export function TeamTab({ pointId, isAdmin, currentUserId }: TeamTabProps) {
+export function TeamManager({ pointId, isAdmin, currentUserId }: TeamManagerProps) {
   const queryClient = useQueryClient();
   const [userId, setUserId] = useState('');
   const [role, setRole] = useState<TeamRole>('volunteer');

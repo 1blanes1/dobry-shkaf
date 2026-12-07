@@ -15,6 +15,8 @@ import { getCategories } from '../../entities/listing/api.ts';
 import { createIntake, lookupUser, type PublicUser } from '../../entities/point-work/api.ts';
 import { getErrorMessage } from '../../shared/api/http.ts';
 
+import './point-work.css';
+
 interface ItemRow {
   key: number;
   categoryId: string;
@@ -26,7 +28,7 @@ let nextKey = 1;
 const emptyRow = (): ItemRow => ({ key: nextKey++, categoryId: '', weight: '', forRecycling: false });
 
 /** Приём вещей: участник называет свой ID, волонтёр взвешивает вещи — баллы начисляются сразу */
-export function IntakeTab({ pointId }: { pointId: number }) {
+export function IntakeForm({ pointId }: { pointId: number }) {
   const [userIdInput, setUserIdInput] = useState('');
   const [member, setMember] = useState<PublicUser | null>(null);
   const [rows, setRows] = useState<ItemRow[]>([emptyRow()]);

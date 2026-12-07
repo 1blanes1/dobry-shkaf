@@ -12,4 +12,8 @@ export interface CollectionPoint {
   exchangeTypes?: PointExchangeType[];
   workingHours?: string;
   phone?: string;
+  hasRamp?: boolean;
+  hasParking?: boolean;
+  /** Все форматы с сервера, включая контейнер и благотворительность */
+  allFormats?: string[];
 }

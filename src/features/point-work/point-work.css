@@ -1,0 +1,471 @@
+.work-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.work-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.work-page__header h1 {
+  margin-bottom: 4px;
+}
+
+.work-page__role {
+  margin: 0;
+  color: #6b7280;
+}
+
+.work-page__point {
+  font-size: 18px;
+}
+
+.work-page__tabs {
+  margin: 16px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.work-page__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.work-card {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.work-card--soft {
+  border-color: #d7eadc;
+  background: #f3f8f5;
+}
+
+.work-card h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.work-card h2:not(:first-child) {
+  margin-top: 24px;
+}
+
+.work-muted {
+  margin: 0 0 12px;
+  color: #6b7280;
+}
+
+.work-muted--small {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.work-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.work-found {
+  color: #237547;
+  font-weight: 700;
+}
+
+.work-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.work-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.work-submit .work-muted {
+  margin: 0;
+}
+
+.work-shifts,
+.work-team {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shift-day h3 {
+  margin: 8px 0 10px;
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.shift-card {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.shift-card--mine {
+  border-color: #9fd3b0;
+  background: #f3f8f5;
+}
+
+.shift-card__time {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.shift-card__people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.shift-card__people .work-muted {
+  margin: 0 0 0 4px;
+  font-size: 14px;
+}
+
+.shift-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.work-team__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-team__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.work-team__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .shift-card {
+    grid-template-columns: 1fr;
+  }
+
+  .shift-card__actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ==============================
+   Календарь смен (макет: «Волонтёр: календарь смен»)
+============================== */
+
+.shift-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.shift-calendar__layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.mine-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 14px;
+  background: #f7f7f5;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mine-item:hover {
+  background: #f2ffc5;
+}
+
+.mine-item__date {
+  font-weight: 700;
+}
+
+.mine-item__status {
+  align-self: flex-end;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #e5e7eb;
+  font-size: 12px;
+}
+
+.mine-item__status--done {
+  background: #d9f2c2;
+  color: #2e6b12;
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.month-head__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+  text-transform: capitalize;
+}
+
+.month-head__title span {
+  color: #607d8b;
+  font-size: 12px;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid #eef0ec;
+  border-left: 1px solid #eef0ec;
+}
+
+.month-grid__weekday {
+  padding: 6px;
+  border-right: 1px solid #eef0ec;
+  border-bottom: 1px solid #eef0ec;
+  color: #607d8b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.month-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 92px;
+  padding: 6px;
+  border: none;
+  border-right: 1px solid #eef0ec;
+  border-bottom: 1px solid #eef0ec;
+  background: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.month-day:hover {
+  background: #fbfdf3;
+}
+
+.month-day--other {
+  background: #fafafa;
+  color: #b0b7bc;
+}
+
+.month-day--selected {
+  box-shadow: inset 0 0 0 2px #00695c;
+}
+
+.month-day__number {
+  font-size: 13px;
+}
+
+.month-day--today .month-day__number {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #00695c;
+  color: #ffffff;
+}
+
+.month-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 6px;
+  border-left: 3px solid;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.month-chip span:first-child {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.month-chip--present { border-color: #2e7d32; background: #e8f5e9; }
+.month-chip--mine { border-color: #00695c; background: #e0f2ef; }
+.month-chip--open { border-color: #f9a825; background: #fff8e1; }
+.month-chip--full { border-color: #d32f2f; background: #fdecea; }
+.month-chip--past { border-color: #9e9e9e; background: #f5f5f5; }
+
+.month-more {
+  color: #607d8b;
+  font-size: 11px;
+}
+
+.month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: #607d8b;
+  font-size: 12px;
+}
+
+.month-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-left: none;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.month-dot.month-chip--present { background: #2e7d32; }
+.month-dot.month-chip--mine { background: #00695c; }
+.month-dot.month-chip--open { background: #f9a825; }
+.month-dot.month-chip--full { background: #d32f2f; }
+.month-dot.month-chip--past { background: #9e9e9e; }
+
+.shift-day-details h2 {
+  margin: 0 0 12px;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 20px;
+}
+
+.shift-card__point {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .shift-calendar__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .month-day {
+    min-height: 64px;
+  }
+
+  .month-chip span:last-child {
+    display: none;
+  }
+}
+
+/* Форма пункта */
+
+.point-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.point-form__geo {
+  margin-top: 10px;
+}
+
+.point-form__error {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.point-form__checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.point-form__checks > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Список пунктов в кабинете */
+
+.point-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.point-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.point-tile--selected {
+  border-color: #00695c;
+  box-shadow: 0 0 0 1px #00695c;
+}
+
+.point-tile h3 {
+  margin: 0;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 17px;
+}
+
+.point-tile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}

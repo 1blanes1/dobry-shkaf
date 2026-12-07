@@ -45,8 +45,9 @@ const exchangeTypeLabels: Record<ListingExchangeType, string> = {
 };
 
 export function ListingDetailsPage() {
+
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -114,9 +115,27 @@ export function ListingDetailsPage() {
     );
   }
 
-  const isFavorite = checkIsFavorite(listing.id);
-
   const isOwner = Boolean(user && listing.userId === user.id);
+
+  if (listing.status === 'draft' && isAuthLoading) {
+    return (
+      <section className="listing-details">
+        <p>Проверяем доступ...</p>
+      </section>
+    );
+  }
+
+  if (listing.status === 'draft' && !isOwner) {
+    return (
+      <section className="listing-details">
+        <h1>Объявление недоступно</h1>
+        <p>Этот черновик может просматривать только его владелец.</p>
+        <Link to="/listings">Вернуться к объявлениям</Link>
+      </section>
+    );
+  }
+
+  const isFavorite = checkIsFavorite(listing.id);
 
   const images = listing.images ?? [];
   const activeImage = images[selectedImageIndex] ?? images[0];

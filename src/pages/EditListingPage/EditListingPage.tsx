@@ -17,7 +17,12 @@ import {
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 
 import {
   getListingById,
@@ -34,6 +39,8 @@ import {
 
 import { getPoints } from '../../entities/collection-point/api.ts';
 
+import { useAuth } from '../../features/auth/model/useAuth.ts';
+
 import {
   listingSchema,
   type ListingFormInput,
@@ -41,8 +48,21 @@ import {
 } from '../CreateListingPage/listingSchema.ts';
 
 
+function isListingCondition(
+  value: string | undefined,
+): value is NonNullable<Listing['condition']> {
+  return [
+    'new-with-tag',
+    'excellent',
+    'good',
+    'used',
+  ].includes(value ?? '');
+}
+
 export function EditListingPage() {
   const { id } = useParams<{ id: string }>();
+
+  const { user, isLoading: isAuthLoading } = useAuth();
 
   const {
     data: listing,
@@ -51,8 +71,16 @@ export function EditListingPage() {
   } = useQuery({
     queryKey: ['listing', id],
     queryFn: () => getListingById(id!),
-    enabled: Boolean(id),
+    enabled: Boolean(id && user),
   });
+
+  if (isAuthLoading) {
+    return <p>Проверяем авторизацию...</p>;
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
 
   if (isPending) {
     return <p>Загружаем объявление...</p>;
@@ -63,6 +91,20 @@ export function EditListingPage() {
       <section>
         <h1>Объявление не найдено</h1>
         <Link to="/listings">Вернуться к объявлениям</Link>
+      </section>
+    );
+  }
+
+  if (listing.userId !== user.id) {
+    return (
+      <section>
+        <Alert severity="error">
+          У вас нет доступа к редактированию этого объявления.
+        </Alert>
+
+        <Button component={Link} to="/listings">
+          Вернуться к объявлениям
+        </Button>
       </section>
     );
   }
@@ -92,6 +134,7 @@ function EditListingForm({ listing }: EditListingFormProps) {
     handleSubmit,
     control,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<ListingFormInput, unknown, ListingFormValues>({
     resolver: zodResolver(listingSchema),
@@ -101,7 +144,7 @@ function EditListingForm({ listing }: EditListingFormProps) {
       category: listing.category,
       subcategory: listing.subcategory ?? '',
       size: listing.size ?? '',
-      condition: listing.condition,
+      condition: listing.condition ?? '',
       city: listing.city,
       collectionPointId: listing.collectionPointId ?? '',
       exchangeType: listing.exchangeType ?? 'free',
@@ -126,14 +169,30 @@ function EditListingForm({ listing }: EditListingFormProps) {
     mutationFn: (data: UpdateListingDto) =>
       updateListing(listing.id, data),
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ['listings'],
-      });
+    onSuccess: async (updatedListing) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['listings'],
+        }),
 
-      await queryClient.invalidateQueries({
-        queryKey: ['listing', listing.id],
-      });
+        queryClient.invalidateQueries({
+          queryKey: ['my-listings'],
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: ['listing', listing.id],
+        }),
+      ]);
+
+      if (updatedListing.status === 'draft') {
+        navigate('/profile/listings?tab=drafts');
+        return;
+      }
+
+      if (listing.status === 'draft') {
+        navigate('/profile/listings?tab=active');
+        return;
+      }
 
       navigate(`/listings/${listing.id}`);
     },
@@ -154,6 +213,35 @@ function EditListingForm({ listing }: EditListingFormProps) {
         data.exchangeType === 'points'
           ? Number(data.pointsCost)
           : undefined,
+      ...(listing.status === 'draft' ? { status: 'active' } : {}),
+    };
+
+    updateMutation.mutate(updateData);
+  };
+
+  const handleSaveDraft = () => {
+    const data = getValues();
+
+    const updateData: UpdateListingDto = {
+      title: data.title?.trim() ?? '',
+      description: data.description?.trim() ?? '',
+      category: data.category ?? '',
+      subcategory: data.subcategory || undefined,
+      size: data.size?.trim() || undefined,
+      condition: isListingCondition(data.condition)
+        ? data.condition
+        : undefined,
+      city: data.city?.trim() ?? '',
+      collectionPointId: data.collectionPointId || undefined,
+      exchangeType: data.exchangeType || 'free',
+      pointsCost:
+        data.exchangeType === 'points' &&
+        Number.isInteger(Number(data.pointsCost)) &&
+        Number(data.pointsCost) > 0 &&
+        Number(data.pointsCost) <= 100000
+          ? Number(data.pointsCost)
+          : undefined,
+      status: 'draft',
     };
 
     updateMutation.mutate(updateData);
@@ -416,6 +504,19 @@ function EditListingForm({ listing }: EditListingFormProps) {
           )}
 
           <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
+            {listing.status === 'draft' && (
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={handleSaveDraft}
+                disabled={updateMutation.isPending}
+              >
+                {updateMutation.isPending
+                  ? 'Сохраняем...'
+                  : 'Сохранить черновик'}
+              </Button>
+            )}
+
             <Button
               type="submit"
               variant="contained"
@@ -423,12 +524,18 @@ function EditListingForm({ listing }: EditListingFormProps) {
             >
               {updateMutation.isPending
                 ? 'Сохраняем...'
-                : 'Сохранить изменения'}
+                : listing.status === 'draft'
+                  ? 'Опубликовать'
+                  : 'Сохранить изменения'}
             </Button>
 
             <Button
               component={Link}
-              to={`/listings/${listing.id}`}
+              to={
+                listing.status === 'draft'
+                  ? '/profile/listings?tab=drafts'
+                  : `/listings/${listing.id}`
+              }
               variant="outlined"
               disabled={updateMutation.isPending}
             >

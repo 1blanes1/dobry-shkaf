@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useEffect,
@@ -25,10 +24,45 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const AUTH_STORAGE_KEY = 'dobry-shkaf:vk-user-id';
+
 function hasVkCallback(): boolean {
   const params = new URLSearchParams(window.location.search);
 
   return params.has('code') || params.has('error');
+}
+
+// Получаем сохранённый ID пользователя.
+function getStoredUserId(): string | null {
+  try {
+    return window.sessionStorage.getItem(AUTH_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// Сохраняем только ID, без access token.
+function storeUserId(userId: string): void {
+  try {
+    window.sessionStorage.setItem(AUTH_STORAGE_KEY, userId);
+  } catch (storageError) {
+    console.error(
+      'Не удалось сохранить состояние авторизации:',
+      storageError,
+    );
+  }
+}
+
+// Удаляем сохранённый ID при выходе.
+function clearStoredUserId(): void {
+  try {
+    window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch (storageError) {
+    console.error(
+      'Не удалось очистить состояние авторизации:',
+      storageError,
+    );
+  }
 }
 
 function clearVkCallbackParams() {
@@ -59,14 +93,43 @@ function clearVkCallbackParams() {
   );
 }
 
+// Восстанавливаем пользователя из локальной базы.
+async function restoreSession(
+  userId: string,
+): Promise<VkAuthSession> {
+  const savedProfile = await getOrCreateUserProfile({
+    id: userId,
+    firstName: '',
+    lastName: '',
+    email: null,
+    avatar: null,
+  });
+
+  return {
+    // Access token не сохраняем и не восстанавливаем.
+    accessToken: '',
+
+    user: {
+      id: savedProfile.vkId || userId,
+      firstName: savedProfile.firstName,
+      lastName: savedProfile.lastName,
+      email: savedProfile.email || null,
+      avatar: savedProfile.avatar,
+    },
+  };
+}
+
 export function AuthProvider({
   children,
 }: AuthProviderProps) {
   const [session, setSession] =
     useState<VkAuthSession | null>(null);
 
+  // При запуске проверяем VK callback и наличие сохранённого ID.
   const [isLoading, setIsLoading] = useState(
-    hasVkCallback,
+    () =>
+      hasVkCallback() ||
+      Boolean(getStoredUserId()),
   );
 
   const [error, setError] = useState<string | null>(
@@ -92,92 +155,125 @@ export function AuthProvider({
     const hasCallback =
       Boolean(code) || Boolean(vkError);
 
-    if (!hasCallback) {
+    // Сценарий 1. Возвращение после авторизации VK ID.
+    if (hasCallback) {
+      callbackProcessed.current = true;
+
+      clearVkCallbackParams();
+
+      const processVkCallback = async () => {
+        await Promise.resolve();
+
+        try {
+          if (vkError) {
+            throw new Error(
+              vkErrorDescription ||
+                'Авторизация через ВКонтакте была отменена.',
+            );
+          }
+
+          if (!code || !deviceId) {
+            throw new Error(
+              'VK ID не вернул необходимые данные авторизации.',
+            );
+          }
+
+          const vkSession = await completeVkLogin(
+            code,
+            deviceId,
+          );
+
+          // Сохраняем ID сразу после успешного обмена кода.
+          storeUserId(vkSession.user.id);
+
+          let sessionWithProfile = vkSession;
+
+          try {
+            // Загружаем сохранённый профиль.
+            const savedProfile = await getOrCreateUserProfile({
+              id: vkSession.user.id,
+              firstName: vkSession.user.firstName,
+              lastName: vkSession.user.lastName,
+              email: vkSession.user.email,
+              avatar: vkSession.user.avatar,
+            });
+
+            sessionWithProfile = {
+              ...vkSession,
+
+              user: {
+                ...vkSession.user,
+                id: savedProfile.vkId || vkSession.user.id,
+                firstName: savedProfile.firstName,
+                lastName: savedProfile.lastName,
+                email: savedProfile.email || null,
+                avatar:
+                  savedProfile.avatar ??
+                  vkSession.user.avatar,
+              },
+            };
+          } catch (profileError) {
+            console.error(
+              'Не удалось загрузить сохранённый профиль:',
+              profileError,
+            );
+          }
+
+          setSession(sessionWithProfile);
+          setError(null);
+        } catch (authError) {
+          console.error(
+            'VK ID callback error:',
+            authError,
+          );
+
+          setError(
+            authError instanceof Error
+              ? authError.message
+              : 'Не удалось выполнить авторизацию.',
+          );
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      void processVkCallback();
+
+      return;
+    }
+
+    // Сценарий 2. Обычный запуск или перезагрузка приложения.
+    const storedUserId = getStoredUserId();
+
+    if (!storedUserId) {
       return;
     }
 
     callbackProcessed.current = true;
 
-    // Убираем одноразовые параметры из адресной строки.
-    clearVkCallbackParams();
-
-    const processVkCallback = async () => {
-      // Даём React завершить первоначальный рендер.
-      await Promise.resolve();
-
+    const restoreSavedSession = async () => {
       try {
-        if (vkError) {
-          throw new Error(
-            vkErrorDescription ||
-              'Авторизация через ВКонтакте была отменена.',
-          );
-        }
-
-        if (!code || !deviceId) {
-          throw new Error(
-            'VK ID не вернул необходимые данные авторизации.',
-          );
-        }
-
-        const vkSession = await completeVkLogin(
-          code,
-          deviceId,
+        const restoredSession = await restoreSession(
+          storedUserId,
         );
 
-        // По умолчанию используем данные из VK ID.
-        let sessionWithProfile = vkSession;
-
-        try {
-          // Загружаем сохранённый профиль или создаём новый.
-          const savedProfile = await getOrCreateUserProfile({
-            id: vkSession.user.id,
-            firstName: vkSession.user.firstName,
-            lastName: vkSession.user.lastName,
-            email: vkSession.user.email,
-            avatar: vkSession.user.avatar,
-          });
-
-          // Приоритет у данных, сохранённых пользователем.
-          sessionWithProfile = {
-            ...vkSession,
-
-            user: {
-              ...vkSession.user,
-              firstName: savedProfile.firstName,
-              lastName: savedProfile.lastName,
-              email: savedProfile.email || null,
-              avatar: savedProfile.avatar ?? vkSession.user.avatar,
-            },
-          };
-        } catch (profileError) {
-          // Если API временно недоступен, не блокируем вход через VK.
-          console.error(
-            'Не удалось загрузить сохранённый профиль:',
-            profileError,
-          );
-        }
-
-        // Обновляем состояние авторизации уже с данными профиля.
-        setSession(sessionWithProfile);
+        setSession(restoredSession);
         setError(null);
-
-      } catch (authError) {
+      } catch (restoreError) {
         console.error(
-          'VK ID callback error:',
-          authError,
+          'Не удалось восстановить авторизацию:',
+          restoreError,
         );
 
         setError(
-          authError instanceof Error
-            ? authError.message
-            : 'Не удалось выполнить авторизацию.',
+          'Не удалось восстановить сессию пользователя. Проверьте подключение к серверу.',
         );
       } finally {
         setIsLoading(false);
       }
     };
 
-    void processVkCallback();
+    void restoreSavedSession();
   }, []);
 
   const updateUser = useCallback(
@@ -202,10 +298,13 @@ export function AuthProvider({
   const logout = useCallback(async () => {
     const accessToken = session?.accessToken;
 
-    // Завершаем локальную сессию независимо от ответа VK.
+    // Завершаем локальную сессию.
     setSession(null);
     setError(null);
 
+    clearStoredUserId();
+
+    // При восстановленной сессии access token отсутствует.
     if (!accessToken) {
       return;
     }

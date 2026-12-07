@@ -8,6 +8,7 @@ import { CreateListingPage } from '../../pages/CreateListingPage/CreateListingPa
 import { ListingDetailsPage } from '../../pages/ListingDetailsPage/ListingDetailsPage.tsx';
 import { EditListingPage } from '../../pages/EditListingPage/EditListingPage.tsx';
 import { ProfilePage } from '../../pages/ProfilePage/ProfilePage.tsx';
+import { MyListingsPage } from '../../pages/MyListingsPage/MyListingsPage.tsx';
 import { NotFoundPage } from '../../pages/NotFoundPage/NotFoundPage.tsx';
 
 export const router = createBrowserRouter([
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: <ProfilePage />,
+      },
+      {
+        path: 'profile/listings',
+        element: <MyListingsPage />,
       },
       {
         path: '*',

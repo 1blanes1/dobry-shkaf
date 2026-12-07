@@ -1,0 +1,242 @@
+
+.my-listings-page {
+  display: grid;
+  grid-template-columns: 177px minmax(0, 1fr);
+  column-gap: 140px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 120px 50px 80px;
+  background: #f8fafb;
+  min-height: 700px;
+}
+
+.my-listings-content {
+  min-width: 0;
+  width: 100%;
+  max-width: 940px;
+}
+
+.my-listings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.my-listings-title {
+  margin: 0;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #202020;
+}
+
+.my-listings-create-button {
+  min-width: 154px !important;
+  height: 48px;
+  border-radius: 20px !important;
+  background: #00695c !important;
+  font-family: 'HSE Sans', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.my-listings-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  width: 100%;
+  max-width: 564px;
+  height: 48px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid #e4e9e9;
+}
+
+.my-listings-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #777;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.my-listings-tab--active {
+  color: #00695c;
+}
+
+.my-listings-tab--active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #00695c;
+  content: '';
+}
+
+.my-listings-tab__count {
+  color: #929a99;
+  font-size: 12px;
+}
+
+.my-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+.my-listing-card {
+  min-width: 0;
+  padding: 10px 15px 15px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 4%);
+}
+
+.my-listing-card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.my-listing-card__image-wrapper {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f0f3f2;
+}
+
+.my-listing-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.my-listing-card__image-placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: #929a99;
+  font-size: 13px;
+}
+
+.my-listing-card__content {
+  padding: 12px 0;
+}
+
+.my-listing-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 8px;
+  color: #202020;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.my-listing-card__city {
+  margin: 0 0 8px;
+  color: #858d8b;
+  font-size: 13px;
+}
+
+.my-listing-card__exchange {
+  color: #00695c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.my-listing-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0ef;
+}
+
+.my-listings-empty {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+}
+
+.my-listings-empty h2 {
+  margin: 0 0 12px;
+  color: #202020;
+  font-size: 20px;
+}
+
+.my-listings-empty p {
+  margin: 0 0 20px;
+  color: #858d8b;
+  font-size: 14px;
+}
+
+.my-listings-state {
+  max-width: 940px;
+  margin: 120px auto;
+  padding: 24px;
+}
+
+@media (max-width: 1100px) {
+  .my-listings-page {
+    grid-template-columns: 177px minmax(0, 1fr);
+    column-gap: 48px;
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .my-listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .my-listings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 32px 16px 60px;
+  }
+
+  .my-listings-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .my-listings-tabs {
+    gap: 18px;
+    overflow-x: auto;
+  }
+
+  .my-listings-tab {
+    flex-shrink: 0;
+  }
+
+  .my-listings-grid {
+    grid-template-columns: 1fr;
+  }
+}

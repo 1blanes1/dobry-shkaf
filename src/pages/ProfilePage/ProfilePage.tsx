@@ -21,6 +21,7 @@ import { useAuth } from '../../features/auth/model/useAuth.ts';
 
 import { ProfileSidebar } from '../../widgets/ProfileSidebar/ProfileSidebar.tsx';
 
+import '../../shared/styles/account-page-container.css';
 import './ProfilePage.css';
 
 type ProfileFormData = UpdateUserProfileDto;
@@ -99,7 +100,7 @@ function ProfileForm({
 
   return (
     <>
-      <section className="profile-page">
+      <section className="profile-page account-page-container">
         {/* Боковая панель */}
         <ProfileSidebar
           profile={profile}

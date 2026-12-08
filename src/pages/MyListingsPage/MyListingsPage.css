@@ -148,6 +148,7 @@
   font-weight: 600;
   line-height: 24px;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 
@@ -239,4 +240,42 @@
   .my-listings-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+.my-listing-card__status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.my-listing-card__status--draft {
+  color: #795548;
+  background-color: #efebe9;
+}
+
+.my-listing-card__status--active {
+  color: #00695c;
+  background-color: #e0f2f1;
+}
+
+.my-listing-card__status--reserved {
+  color: #8a6200;
+  background-color: #fff3cd;
+}
+
+.my-listing-card__status--completed {
+  color: #546e7a;
+  background-color: #eceff1;
+}
+
+.my-listing-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

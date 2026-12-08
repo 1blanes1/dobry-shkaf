@@ -109,6 +109,25 @@ export function EditListingPage() {
     );
   }
 
+  if (listing.status === 'completed') {
+    return (
+      <section>
+        <Alert severity="info">
+          Завершённое объявление нельзя редактировать.
+          Сначала опубликуйте его снова.
+        </Alert>
+
+        <Button
+          component={Link}
+          to="/profile/listings?tab=completed"
+          sx={{ mt: 2 }}
+        >
+          Вернуться к завершённым объявлениям
+        </Button>
+      </section>
+    );
+  }
+
   return <EditListingForm listing={listing} />;
 }
 
@@ -194,7 +213,9 @@ function EditListingForm({ listing }: EditListingFormProps) {
         return;
       }
 
-      navigate(`/listings/${listing.id}`);
+      // После редактирования опубликованного объявления
+      // возвращаем пользователя в опубликованные объявления.
+      navigate('/profile/listings?tab=active');
     },
   });
 

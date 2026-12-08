@@ -16,7 +16,7 @@ import {
 
 import { useState } from 'react';
 
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import {
   deleteListing,
@@ -45,6 +45,8 @@ const exchangeTypeLabels: Record<ListingExchangeType, string> = {
 };
 
 export function ListingDetailsPage() {
+
+  const location = useLocation();
 
   const { id } = useParams<{ id: string }>();
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -325,6 +327,7 @@ export function ListingDetailsPage() {
               <Button
                 component={Link}
                 to={`/listings/${listing.id}/edit`}
+                state={{ backgroundLocation: location }}
                 variant="outlined"
                 className="listing-details__edit-button"
               >

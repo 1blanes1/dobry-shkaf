@@ -2,6 +2,11 @@ import {
   Alert,
   Box,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   MenuItem,
   Stack,
   TextField,
@@ -20,6 +25,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Link,
   Navigate,
+  useLocation,
   useNavigate,
   useParams,
 } from 'react-router-dom';
@@ -29,7 +35,10 @@ import {
   updateListing,
 } from '../../entities/listing/api.ts';
 
-import type { Listing, UpdateListingDto } from '../../entities/listing/types.ts';
+import type {
+  Listing,
+  UpdateListingDto,
+} from '../../entities/listing/types.ts';
 
 import {
   listingCategoryOptions,
@@ -47,6 +56,7 @@ import {
   type ListingFormValues,
 } from '../CreateListingPage/listingSchema.ts';
 
+import './EditListingPage.css';
 
 function isListingCondition(
   value: string | undefined,
@@ -137,16 +147,23 @@ interface EditListingFormProps {
 
 function EditListingForm({ listing }: EditListingFormProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
 
-    const {
-      data: points = [],
-      isPending: isPointsPending,
-      isError: isPointsError,
-    } = useQuery({
-      queryKey: ['collection-points'],
-      queryFn: getPoints,
-    });
+  const locationState = location.state as {
+    backgroundLocation?: unknown;
+  } | null;
+
+  const isModal = Boolean(locationState?.backgroundLocation);
+
+  const {
+    data: points = [],
+    isPending: isPointsPending,
+    isError: isPointsError,
+  } = useQuery({
+    queryKey: ['collection-points'],
+    queryFn: getPoints,
+  });
 
   const {
     register,
@@ -203,6 +220,11 @@ function EditListingForm({ listing }: EditListingFormProps) {
         }),
       ]);
 
+      if (isModal) {
+        navigate(-1);
+        return;
+      }
+
       if (updatedListing.status === 'draft') {
         navigate('/profile/listings?tab=drafts');
         return;
@@ -213,8 +235,6 @@ function EditListingForm({ listing }: EditListingFormProps) {
         return;
       }
 
-      // После редактирования опубликованного объявления
-      // возвращаем пользователя в опубликованные объявления.
       navigate('/profile/listings?tab=active');
     },
   });
@@ -268,303 +288,348 @@ function EditListingForm({ listing }: EditListingFormProps) {
     updateMutation.mutate(updateData);
   };
 
+  const handleClose = () => {
+    if (updateMutation.isPending) {
+      return;
+    }
+
+    if (isModal) {
+      navigate(-1);
+      return;
+    }
+
+    if (listing.status === 'draft') {
+      navigate('/profile/listings?tab=drafts');
+      return;
+    }
+
+    navigate('/profile/listings?tab=active');
+  };
+
   const listingImages = listing.images ?? [];
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 700, mx: 'auto' }}>
-      <Box>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>
-          Редактирование объявления
-        </Typography>
+    <Dialog
+      open
+      onClose={handleClose}
+      fullWidth
+      maxWidth={false}
+      scroll="paper"
+      className="edit-listing-dialog"
+      aria-labelledby="edit-listing-dialog-title"
+    >
+      <DialogTitle
+        id="edit-listing-dialog-title"
+        className="edit-listing-dialog__title"
+      >
+        <span>Редактирование объявления</span>
 
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Измени информацию о своей вещи.
-        </Typography>
-      </Box>
+        <IconButton
+          className="edit-listing-dialog__close"
+          onClick={handleClose}
+          disabled={updateMutation.isPending}
+          aria-label="Закрыть окно"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </IconButton>
+      </DialogTitle>
 
-      <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Stack spacing={2.5}>
-          <TextField
-            label="Название вещи"
-            fullWidth
-            {...register('title')}
-            error={Boolean(errors.title)}
-            helperText={errors.title?.message}
-          />
+      <DialogContent className="edit-listing-dialog__content">
+        <Box
+          component="form"
+          id="edit-listing-form"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+        >
+          <Stack
+            className="edit-listing-dialog__form"
+            spacing={1.875}
+          >
+            <Box className="edit-listing-dialog__images">
+              <Typography className="edit-listing-dialog__images-title">
+                Фотографии объявления
+              </Typography>
 
-          <TextField
-            label="Описание"
-            fullWidth
-            multiline
-            minRows={4}
-            {...register('description')}
-            error={Boolean(errors.description)}
-            helperText={errors.description?.message}
-          />
+              {listingImages.length > 0 ? (
+                <Stack
+                  direction="row"
+                  className="edit-listing-dialog__images-list"
+                >
+                  {listingImages.map((image, index) => (
+                    <Box
+                      key={`${image}-${index}`}
+                      component="img"
+                      src={image}
+                      alt={`Фотография ${index + 1}`}
+                      className="edit-listing-dialog__image"
+                    />
+                  ))}
+                </Stack>
+              ) : (
+                <Typography className="edit-listing-dialog__images-empty">
+                  Фотографии не добавлены.
+                </Typography>
+              )}
 
-          <Controller
-            name="category"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Категория"
-                fullWidth
-                error={Boolean(errors.category)}
-                helperText={errors.category?.message}
-                onChange={(event) => {
-                  field.onChange(event);
-                  setValue('subcategory', '');
-                }}
-              >
-                {listingCategoryOptions.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+              <Typography className="edit-listing-dialog__images-note">
+                Изменение фотографий добавим отдельно.
+              </Typography>
+            </Box>
 
-          {availableSubcategories.length > 0 && (
+            <TextField
+              label="Название вещи"
+              fullWidth
+              {...register('title')}
+              error={Boolean(errors.title)}
+              helperText={errors.title?.message}
+            />
+
             <Controller
-              name="subcategory"
+              name="category"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   select
-                  label="Подкатегория"
+                  label="Категория"
                   fullWidth
+                  error={Boolean(errors.category)}
+                  helperText={errors.category?.message}
+                  onChange={(event) => {
+                    field.onChange(event);
+                    setValue('subcategory', '');
+                  }}
                 >
-                  <MenuItem value="">Не выбрана</MenuItem>
-
-                  {availableSubcategories.map((subcategory) => (
-                    <MenuItem key={subcategory} value={subcategory}>
-                      {subcategory}
+                  {listingCategoryOptions.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
                     </MenuItem>
                   ))}
                 </TextField>
               )}
             />
-          )}
 
-          <Controller
-            name="condition"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Состояние вещи"
-                fullWidth
-                error={Boolean(errors.condition)}
-                helperText={errors.condition?.message}
-              >
-                {listingConditionOptions.map((option) => (
-                  <MenuItem key={option.value} value={option.value}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
+            {availableSubcategories.length > 0 && (
+              <Controller
+                name="subcategory"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    label="Подкатегория"
+                    fullWidth
+                  >
+                    <MenuItem value="">Не выбрана</MenuItem>
 
-          <TextField
-            label="Размер вещи"
-            placeholder="Например, M, 42, 110–116"
-            fullWidth
-            {...register('size')}
-            error={Boolean(errors.size)}
-            helperText={errors.size?.message || 'Необязательно'}
-          />
-
-          <Controller
-            name="city"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Город"
-                fullWidth
-                error={Boolean(errors.city)}
-                helperText={errors.city?.message}
+                    {availableSubcategories.map((subcategory) => (
+                      <MenuItem key={subcategory} value={subcategory}>
+                        {subcategory}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
               />
             )}
-          />
 
-          <Controller
-            name="collectionPointId"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                select
-                name={field.name}
-                value={field.value ?? ''}
-                onBlur={field.onBlur}
-                inputRef={field.ref}
-                label="Пункт приёма"
-                fullWidth
-                onChange={(event) => {
-                  const pointId = String(event.target.value);
-
-                  field.onChange(pointId);
-
-                  const selectedPoint = points.find(
-                    (point) => String(point.id) === pointId,
-                  );
-
-                  const city = selectedPoint?.city?.trim();
-
-                  if (city) {
-                    setValue('city', city, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
-                  }
-                }}
-                helperText={
-                  isPointsPending
-                    ? 'Загружаем пункты приёма...'
-                    : isPointsError
-                      ? 'Не удалось загрузить список пунктов'
-                      : 'Необязательно. Выбери пункт, в котором находится вещь.'
-                }
-                disabled={isPointsPending || isPointsError}
-              >
-                <MenuItem value="">
-                  Не выбран
-                </MenuItem>
-
-                {points.map((point) => (
-                  <MenuItem key={point.id} value={point.id}>
-                    {point.name} — {point.address}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
-
-          <Controller
-            name="exchangeType"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label="Формат передачи"
-                fullWidth
-                error={Boolean(errors.exchangeType)}
-                helperText={errors.exchangeType?.message}
-              >
-                <MenuItem value="free">Бесплатно</MenuItem>
-                <MenuItem value="points">За эко-баллы</MenuItem>
-                <MenuItem value="barter">Прямой обмен</MenuItem>
-              </TextField>
-            )}
-          />
-
-          {selectedExchangeType === 'points' && (
-            <TextField
-              label="Количество эко-баллов"
-              type="number"
-              fullWidth
-              {...register('pointsCost')}
-              error={Boolean(errors.pointsCost)}
-              helperText={errors.pointsCost?.message}
+            <Controller
+              name="condition"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  label="Состояние вещи"
+                  fullWidth
+                  error={Boolean(errors.condition)}
+                  helperText={errors.condition?.message}
+                >
+                  {listingConditionOptions.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
             />
-          )}
 
-          {selectedExchangeType === 'barter' && (
-            <Alert severity="info">
-              Укажи в описании, какую вещь хочешь получить взамен.
-            </Alert>
-          )}
+            <TextField
+              label="Размер вещи"
+              placeholder="Например, M, 42, 110–116"
+              fullWidth
+              {...register('size')}
+              error={Boolean(errors.size)}
+              helperText={errors.size?.message || 'Необязательно'}
+            />
 
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-              Фотографии объявления
-            </Typography>
+            <Controller
+              name="city"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Город"
+                  fullWidth
+                  error={Boolean(errors.city)}
+                  helperText={errors.city?.message}
+                />
+              )}
+            />
 
-            {listingImages.length > 0 ? (
-              <Stack
-                direction="row"
-                sx={{ flexWrap: 'wrap', gap: 2, mt: 1 }}
-              >
-                {listingImages.map((image, index) => (
-                  <Box
-                    key={`${image}-${index}`}
-                    component="img"
-                    src={image}
-                    alt={`Фотография ${index + 1}`}
-                    sx={{
-                      width: 120,
-                      height: 100,
-                      objectFit: 'cover',
-                      borderRadius: 2,
-                    }}
-                  />
-                ))}
-              </Stack>
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                Фотографии не добавлены.
-              </Typography>
+            <Controller
+              name="collectionPointId"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  select
+                  name={field.name}
+                  value={field.value ?? ''}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  label="Пункт приёма"
+                  fullWidth
+                  onChange={(event) => {
+                    const pointId = String(event.target.value);
+
+                    field.onChange(pointId);
+
+                    const selectedPoint = points.find(
+                      (point) => String(point.id) === pointId,
+                    );
+
+                    const city = selectedPoint?.city?.trim();
+
+                    if (city) {
+                      setValue('city', city, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                  helperText={
+                    isPointsPending
+                      ? 'Загружаем пункты приёма...'
+                      : isPointsError
+                        ? 'Не удалось загрузить список пунктов'
+                        : 'Необязательно. Выбери пункт, в котором находится вещь.'
+                  }
+                  disabled={isPointsPending || isPointsError}
+                >
+                  <MenuItem value="">Не выбран</MenuItem>
+
+                  {points.map((point) => (
+                    <MenuItem key={point.id} value={point.id}>
+                      {point.name} — {point.address}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+
+            <Controller
+              name="exchangeType"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  label="Формат передачи"
+                  fullWidth
+                  error={Boolean(errors.exchangeType)}
+                  helperText={errors.exchangeType?.message}
+                >
+                  <MenuItem value="free">Бесплатно</MenuItem>
+                  <MenuItem value="points">За эко-баллы</MenuItem>
+                  <MenuItem value="barter">Прямой обмен</MenuItem>
+                </TextField>
+              )}
+            />
+
+            {selectedExchangeType === 'points' && (
+              <TextField
+                label="Количество эко-баллов"
+                type="number"
+                fullWidth
+                {...register('pointsCost')}
+                error={Boolean(errors.pointsCost)}
+                helperText={errors.pointsCost?.message}
+              />
             )}
 
-            <Typography variant="caption" color="text.secondary">
-              Изменение фотографий добавим отдельно.
-            </Typography>
-          </Box>
-
-          {updateMutation.isError && (
-            <Alert severity="error">
-              Не удалось сохранить изменения. Попробуйте ещё раз.
-            </Alert>
-          )}
-
-          <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
-            {listing.status === 'draft' && (
-              <Button
-                type="button"
-                variant="outlined"
-                onClick={handleSaveDraft}
-                disabled={updateMutation.isPending}
-              >
-                {updateMutation.isPending
-                  ? 'Сохраняем...'
-                  : 'Сохранить черновик'}
-              </Button>
+            {selectedExchangeType === 'barter' && (
+              <Alert severity="info">
+                Опиши в объявлении, какую вещь ты хотел бы получить взамен.
+              </Alert>
             )}
 
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={updateMutation.isPending}
-            >
-              {updateMutation.isPending
-                ? 'Сохраняем...'
-                : listing.status === 'draft'
-                  ? 'Опубликовать'
-                  : 'Сохранить изменения'}
-            </Button>
+            <TextField
+              label="Описание"
+              fullWidth
+              multiline
+              minRows={4}
+              {...register('description')}
+              error={Boolean(errors.description)}
+              helperText={errors.description?.message}
+            />
 
-            <Button
-              component={Link}
-              to={
-                listing.status === 'draft'
-                  ? '/profile/listings?tab=drafts'
-                  : `/listings/${listing.id}`
-              }
-              variant="outlined"
-              disabled={updateMutation.isPending}
-            >
-              Отмена
-            </Button>
+            {updateMutation.isError && (
+              <Alert severity="error">
+                Не удалось сохранить изменения. Попробуйте ещё раз.
+              </Alert>
+            )}
           </Stack>
-        </Stack>
-      </Box>
-    </Stack>
+        </Box>
+      </DialogContent>
+
+      <DialogActions className="edit-listing-dialog__actions">
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={handleClose}
+          disabled={updateMutation.isPending}
+        >
+          Отмена
+        </Button>
+
+        {listing.status === 'draft' && (
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={handleSaveDraft}
+            disabled={updateMutation.isPending}
+          >
+            {updateMutation.isPending
+              ? 'Сохраняем...'
+              : 'Сохранить черновик'}
+          </Button>
+        )}
+
+        <Button
+          type="submit"
+          form="edit-listing-form"
+          variant="contained"
+          disabled={updateMutation.isPending}
+        >
+          {updateMutation.isPending
+            ? 'Сохраняем...'
+            : listing.status === 'draft'
+              ? 'Опубликовать'
+              : 'Сохранить изменения'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

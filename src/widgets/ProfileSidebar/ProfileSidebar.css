@@ -1,14 +1,21 @@
+
 /* Боковая панель */
 
 .profile-sidebar {
   display: flex;
+  width: 177px;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  min-width: 0;
+  gap: 20px;
 }
+
+/* Верхняя часть */
 
 .profile-sidebar__top {
   display: flex;
+  width: 177px;
+  height: 62px;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
@@ -19,14 +26,20 @@
 .profile-back-link {
   display: inline-flex;
   align-items: center;
+  height: 20px;
   gap: 10px;
 
   color: #212121;
   font-family: 'Gilroy', sans-serif;
   font-size: 16px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 19px;
   text-decoration: none;
+}
+
+.profile-back-link svg {
+  width: 20px;
+  height: 20px;
 }
 
 .profile-back-link:hover {
@@ -36,9 +49,14 @@
 /* Заголовок */
 
 .profile-sidebar__title {
-  margin: 0;
-  color: #212121;
+  display: flex;
+  align-items: flex-end;
 
+  width: 177px;
+  height: 32px;
+  margin: 0;
+
+  color: #212121;
   font-family: 'HSE Sans', sans-serif;
   font-size: 24px;
   font-weight: 700;
@@ -50,39 +68,31 @@
 
 .profile-summary {
   display: flex;
+  width: 260px;
+  height: 138px;
   flex-direction: column;
   align-items: flex-start;
-  width: 260px;
-  max-width: 100%;
-  margin-top: 40px;
   gap: 10px;
 }
 
 .profile-summary__avatar {
   display: flex;
+  width: 70px;
+  height: 70px;
+  flex: 0 0 70px;
   align-items: center;
   justify-content: center;
 
-  box-sizing: border-box;
-  width: 70px;
-  height: 70px;
   border-radius: 20px;
-
   object-fit: cover;
 }
 
 .profile-summary__avatar--initials {
+  box-sizing: border-box;
+  padding: 4px;
+
   background: #f2ffc5;
   color: #00695c;
-
-  font-family: 'Gilroy', sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.profile-summary__name {
-  margin: 0;
-  color: #000000;
 
   font-family: 'Gilroy', sans-serif;
   font-size: 20px;
@@ -90,23 +100,46 @@
   line-height: 24px;
 }
 
+.profile-summary__name {
+  max-width: 260px;
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #000000;
+  font-family: 'Gilroy', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Навигация */
 
 .profile-sidebar__menu {
   display: flex;
+  width: 177px;
   flex-direction: column;
   align-items: flex-start;
-  width: 177px;
-  margin-top: 32px;
+  gap: 15px;
+}
+
+.profile-sidebar__links {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 15px;
 }
 
 .profile-menu-item {
   display: flex;
-  align-items: center;
   box-sizing: border-box;
-  width: 100%;
+  width: 177px;
   min-height: 24px;
+  height: 24px;
+  align-items: center;
   padding: 0;
   gap: 10px;
 
@@ -120,13 +153,14 @@
   line-height: 19px;
   text-align: left;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .profile-menu-item svg {
-  flex: 0 0 24px;
   width: 24px;
   height: 24px;
+  flex: 0 0 24px;
   color: #212121;
 }
 
@@ -144,45 +178,79 @@
   cursor: default;
 }
 
-.profile-menu-item--logout {
-  margin-top: 24px;
-  color: #757575;
-}
+/* Выход */
 
-.profile-menu-item--logout svg {
+.profile-menu-item--logout {
+  display: flex;
+  width: 177px;
+  height: 53px;
+  min-height: 53px;
+  align-items: flex-end;
+
+  margin: 0;
+  padding: 0;
+
   color: #757575;
+  font-weight: 500;
 }
 
 /* Адаптивность */
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
+  .profile-sidebar {
+    width: 100%;
+  }
+
+  .profile-sidebar__top {
+    width: 100%;
+  }
+
+  .profile-sidebar__title {
+    width: 100%;
+  }
+
   .profile-summary {
+    width: 100%;
+    height: auto;
+    min-height: 70px;
     flex-direction: row;
     align-items: center;
-    margin-top: 20px;
     gap: 12px;
   }
 
+  .profile-summary__avatar {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+    border-radius: 16px;
+  }
+
   .profile-sidebar__menu {
+    width: 100%;
+  }
+
+  .profile-sidebar__links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    margin-top: 24px;
     gap: 16px;
   }
 
   .profile-menu-item {
+    width: 100%;
     min-width: 0;
     font-size: 14px;
   }
 
   .profile-menu-item--logout {
-    margin-top: 0;
+    height: 24px;
+    min-height: 24px;
+    align-items: center;
   }
 }
 
-@media (max-width: 420px) {
-  .profile-sidebar__menu {
+@media (max-width: 480px) {
+  .profile-sidebar__links {
     grid-template-columns: minmax(0, 1fr);
   }
 }

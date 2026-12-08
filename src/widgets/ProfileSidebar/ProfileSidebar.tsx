@@ -1,3 +1,4 @@
+
 import { Link, NavLink } from 'react-router-dom';
 
 import {
@@ -8,7 +9,6 @@ import {
   SwapHorizRounded,
   FavoriteBorderRounded,
   ChatBubbleOutlineRounded,
-  LogoutRounded,
 } from '@mui/icons-material';
 
 import type { UserProfile } from '../../entities/user/types.ts';
@@ -32,6 +32,10 @@ export function ProfileSidebar({
     `${profile.firstName} ${profile.lastName}`.trim() ||
     'Пользователь';
 
+  const displayName = profile.lastName
+    ? `${profile.firstName} ${profile.lastName.charAt(0)}.`
+    : fullName;
+
   const initials =
     `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`
       .toUpperCase() || 'П';
@@ -40,7 +44,7 @@ export function ProfileSidebar({
     <aside className="profile-sidebar">
       <div className="profile-sidebar__top">
         <Link to="/" className="profile-back-link">
-          <ArrowBackRounded fontSize="small" />
+          <ArrowBackRounded />
           <span>Вернуться</span>
         </Link>
 
@@ -63,7 +67,7 @@ export function ProfileSidebar({
         )}
 
         <p className="profile-summary__name">
-          {fullName}
+          {displayName}
         </p>
       </div>
 
@@ -71,73 +75,74 @@ export function ProfileSidebar({
         className="profile-sidebar__menu"
         aria-label="Разделы личного кабинета"
       >
-        <NavLink
-          to="/profile"
-          end
-          className={() =>
-            activeSection === 'data'
-              ? 'profile-menu-item profile-menu-item--active'
-              : 'profile-menu-item'
-          }
-        >
-          <PersonOutlineRounded />
-          <span>Мои данные</span>
-        </NavLink>
+        <div className="profile-sidebar__links">
+          <NavLink
+            to="/profile"
+            end
+            className={() =>
+              activeSection === 'data'
+                ? 'profile-menu-item profile-menu-item--active'
+                : 'profile-menu-item'
+            }
+          >
+            <PersonOutlineRounded />
+            <span>Мои данные</span>
+          </NavLink>
 
-        <NavLink
-          to="/profile/listings"
-          className={() =>
-            activeSection === 'listings'
-              ? 'profile-menu-item profile-menu-item--active'
-              : 'profile-menu-item'
-          }
-        >
-          <ShoppingBagOutlined />
-          <span>Мои объявления</span>
-        </NavLink>
+          <NavLink
+            to="/profile/listings"
+            className={() =>
+              activeSection === 'listings'
+                ? 'profile-menu-item profile-menu-item--active'
+                : 'profile-menu-item'
+            }
+          >
+            <ShoppingBagOutlined />
+            <span>Мои объявления</span>
+          </NavLink>
 
-        <button
-          type="button"
-          className="profile-menu-item"
-          disabled
-        >
-          <EmojiEventsOutlined />
-          <span>Достижения</span>
-        </button>
+          <button
+            type="button"
+            className="profile-menu-item"
+            disabled
+          >
+            <EmojiEventsOutlined />
+            <span>Достижения</span>
+          </button>
 
-        <button
-          type="button"
-          className="profile-menu-item"
-          disabled
-        >
-          <SwapHorizRounded />
-          <span>История обмена</span>
-        </button>
+          <button
+            type="button"
+            className="profile-menu-item"
+            disabled
+          >
+            <SwapHorizRounded />
+            <span>История обмена</span>
+          </button>
 
-        <button
-          type="button"
-          className="profile-menu-item"
-          disabled
-        >
-          <FavoriteBorderRounded />
-          <span>Избранные</span>
-        </button>
+          <button
+            type="button"
+            className="profile-menu-item"
+            disabled
+          >
+            <FavoriteBorderRounded />
+            <span>Избранные</span>
+          </button>
 
-        <button
-          type="button"
-          className="profile-menu-item"
-          disabled
-        >
-          <ChatBubbleOutlineRounded />
-          <span>Чаты</span>
-        </button>
+          <button
+            type="button"
+            className="profile-menu-item"
+            disabled
+          >
+            <ChatBubbleOutlineRounded />
+            <span>Чаты</span>
+          </button>
+        </div>
 
         <button
           type="button"
           className="profile-menu-item profile-menu-item--logout"
           onClick={() => void onLogout()}
         >
-          <LogoutRounded />
           <span>Выйти</span>
         </button>
       </nav>

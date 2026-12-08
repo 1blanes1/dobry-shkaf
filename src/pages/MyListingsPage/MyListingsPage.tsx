@@ -1,4 +1,6 @@
+
 import { useState } from 'react';
+import type { MouseEvent } from 'react';
 
 import {
   useMutation,
@@ -14,11 +16,21 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  IconButton,
+  Menu,
+  MenuItem,
 } from '@mui/material';
+
+import {
+  LocationOnOutlined,
+  MoreVertRounded,
+  ShoppingBagOutlined,
+} from '@mui/icons-material';
 
 import {
   Link,
   Navigate,
+  useLocation,
   useSearchParams,
 } from 'react-router-dom';
 
@@ -43,6 +55,7 @@ import { listingSchema } from '../CreateListingPage/listingSchema.ts';
 
 import { ProfileSidebar } from '../../widgets/ProfileSidebar/ProfileSidebar.tsx';
 
+import '../../shared/styles/account-page-container.css';
 import './MyListingsPage.css';
 
 type ListingsTab = 'drafts' | 'active' | 'completed';
@@ -71,31 +84,29 @@ function getExchangeLabel(listing: Listing): string {
 
   if (exchangeType === 'points') {
     return listing.pointsCost !== undefined
-      ? `${listing.pointsCost} эко-баллов`
-      : 'За эко-баллы';
+      ? `${listing.pointsCost} баллов`
+      : 'За баллы';
   }
 
   if (exchangeType === 'barter') {
     return 'Обмен';
   }
 
-  return 'Бесплатно';
+  return 'Даром';
 }
 
-function getStatusLabel(listing: Listing): string {
-  if (listing.status === 'draft') {
-    return 'Черновик';
+function getExchangeClass(listing: Listing): string {
+  const exchangeType = listing.exchangeType ?? 'free';
+
+  if (exchangeType === 'points') {
+    return 'my-listing-card__exchange-badge--points';
   }
 
-  if (listing.status === 'completed') {
-    return 'Завершено';
+  if (exchangeType === 'barter') {
+    return 'my-listing-card__exchange-badge--barter';
   }
 
-  if (listing.status === 'reserved') {
-    return 'Зарезервировано';
-  }
-
-  return 'Опубликовано';
+  return 'my-listing-card__exchange-badge--free';
 }
 
 function getListingsForTab(
@@ -139,6 +150,10 @@ function MyListingCard({
   isBusy,
   publicationError,
 }: MyListingCardProps) {
+  const location = useLocation();
+  const [menuAnchor, setMenuAnchor] =
+    useState<HTMLElement | null>(null);
+
   const image = listing.images?.[0];
 
   const isDraft = listing.status === 'draft';
@@ -147,22 +162,38 @@ function MyListingCard({
     listing.status === 'active' ||
     listing.status === 'reserved';
 
-  const statusClass =
-    listing.status === 'draft'
-      ? 'my-listing-card__status--draft'
-      : listing.status === 'completed'
-        ? 'my-listing-card__status--completed'
-        : listing.status === 'reserved'
-          ? 'my-listing-card__status--reserved'
-          : 'my-listing-card__status--active';
+  const handleMenuOpen = (
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    setMenuAnchor(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setMenuAnchor(null);
+  };
+
+  const handleHide = () => {
+    handleMenuClose();
+    onStatusChange(listing.id, 'draft');
+  };
+
+  const handleDelete = () => {
+    handleMenuClose();
+    onDeleteRequest(listing);
+  };
 
   return (
     <article className="my-listing-card">
-      <Link
-        to={`/listings/${listing.id}`}
-        className="my-listing-card__link"
-      >
-        <div className="my-listing-card__image-wrapper">
+      {/* Фотография и формат передачи */}
+      <div className="my-listing-card__image-wrapper">
+        <Link
+          to={`/listings/${listing.id}`}
+          className="my-listing-card__image-link"
+          aria-label={`Открыть объявление: ${listing.title || 'Без названия'}`}
+        >
           {image ? (
             <img
               src={image}
@@ -174,35 +205,102 @@ function MyListingCard({
               Фото отсутствует
             </div>
           )}
-        </div>
+        </Link>
 
+        <span
+          className={`my-listing-card__exchange-badge ${getExchangeClass(listing)}`}
+        >
+          {getExchangeLabel(listing)}
+        </span>
+
+        {/* Дополнительные действия */}
+        <IconButton
+          className="my-listing-card__menu-button"
+          aria-label="Дополнительные действия с объявлением"
+          aria-haspopup="true"
+          aria-expanded={Boolean(menuAnchor)}
+          onClick={handleMenuOpen}
+          disabled={isBusy}
+        >
+          <MoreVertRounded />
+        </IconButton>
+
+        <Menu
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
+          onClose={handleMenuClose}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right',
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+        >
+          {isPublished && (
+            <MenuItem onClick={handleHide}>
+              Скрыть
+            </MenuItem>
+          )}
+
+          <MenuItem
+            onClick={handleDelete}
+            sx={{ color: 'error.main' }}
+          >
+            Удалить
+          </MenuItem>
+        </Menu>
+      </div>
+
+      {/* Название и город */}
+      <Link
+        to={`/listings/${listing.id}`}
+        className="my-listing-card__content-link"
+      >
         <div className="my-listing-card__content">
           <h3 className="my-listing-card__title">
             {listing.title || 'Без названия'}
             {listing.size && `, ${listing.size}`}
           </h3>
 
-          <p className="my-listing-card__city">
-            {listing.city || 'Город не указан'}
-          </p>
+          <div className="my-listing-card__city-row">
+            <LocationOnOutlined />
 
-          <span className="my-listing-card__exchange">
-            {getExchangeLabel(listing)}
-          </span>
+            <span className="my-listing-card__city">
+              {listing.city || 'Город не указан'}
+            </span>
+          </div>
 
-          <span
-            className={`my-listing-card__status ${statusClass}`}
-          >
-            {getStatusLabel(listing)}
-          </span>
+          {listing.status === 'reserved' && (
+            <span className="my-listing-card__reserved">
+              Зарезервировано
+            </span>
+          )}
         </div>
       </Link>
 
+      <div className="my-listing-card__divider" />
+
+      {/* Основные действия */}
       <div className="my-listing-card__actions">
+        {!isCompleted && (
+          <Button
+            component={Link}
+            to={`/listings/${listing.id}/edit`}
+            state={{ backgroundLocation: location }}
+            variant="text"
+            className="my-listing-card__action-button my-listing-card__edit-button"
+            disabled={isBusy}
+          >
+            Редактировать
+          </Button>
+        )}
+
         {isDraft && (
           <Button
             variant="contained"
-            size="small"
+            className="my-listing-card__action-button my-listing-card__primary-button"
             disabled={isBusy}
             onClick={() =>
               onStatusChange(listing.id, 'active')
@@ -212,50 +310,23 @@ function MyListingCard({
           </Button>
         )}
 
-        {!isCompleted && (
-          <Button
-            component={Link}
-            to={`/listings/${listing.id}/edit`}
-            variant="outlined"
-            size="small"
-            disabled={isBusy}
-          >
-            Редактировать
-          </Button>
-        )}
-
         {isPublished && (
-          <>
-            <Button
-              variant="outlined"
-              color="success"
-              size="small"
-              disabled={isBusy}
-              onClick={() =>
-                onStatusChange(listing.id, 'completed')
-              }
-            >
-              Завершить
-            </Button>
-
-            <Button
-              variant="text"
-              size="small"
-              disabled={isBusy}
-              title="Объявление переместится в черновики"
-              onClick={() =>
-                onStatusChange(listing.id, 'draft')
-              }
-            >
-              Скрыть
-            </Button>
-          </>
+          <Button
+            variant="contained"
+            className="my-listing-card__action-button my-listing-card__primary-button"
+            disabled={isBusy}
+            onClick={() =>
+              onStatusChange(listing.id, 'completed')
+            }
+          >
+            Завершить
+          </Button>
         )}
 
         {isCompleted && (
           <Button
             variant="contained"
-            size="small"
+            className="my-listing-card__action-button my-listing-card__primary-button my-listing-card__primary-button--wide"
             disabled={isBusy}
             onClick={() =>
               onStatusChange(listing.id, 'active')
@@ -264,29 +335,19 @@ function MyListingCard({
             Опубликовать снова
           </Button>
         )}
-
-        <Button
-          variant="text"
-          color="error"
-          size="small"
-          disabled={isBusy}
-          onClick={() => onDeleteRequest(listing)}
-        >
-          Удалить
-        </Button>
       </div>
 
+      {/* Ошибки проверки перед публикацией */}
       {publicationError && (
         <Alert
           severity="warning"
-          sx={{ mt: 1 }}
+          className="my-listing-card__publication-error"
         >
           Не удалось опубликовать объявление. Исправь следующие ошибки:
           {' '}
           {publicationError.join('; ')}.
         </Alert>
       )}
-      
     </article>
   );
 }
@@ -506,7 +567,7 @@ export function MyListingsPage() {
     statusMutation.error ?? deleteMutation.error;
 
   return (
-    <section className="my-listings-page">
+    <section className="my-listings-page account-page-container">
       <ProfileSidebar
         profile={profile}
         activeSection="listings"
@@ -514,41 +575,17 @@ export function MyListingsPage() {
       />
 
       <main className="my-listings-content">
-        <div className="my-listings-header">
-          <h1 className="my-listings-title">
-            Мои объявления
-          </h1>
+        <h1 className="my-listings-title">
+          Мои объявления
+        </h1>
 
-          <Button
-            component={Link}
-            to="/listings/create"
-            variant="contained"
-            className="my-listings-create-button"
+        <div className="my-listings-toolbar">
+          <div
+            className="my-listings-tabs"
+            role="tablist"
+            aria-label="Категории моих объявлений"
           >
-            Сдать вещь
-          </Button>
-        </div>
-
-        {mutationError && (
-          <Alert severity="error">
-            {mutationError instanceof Error
-              ? mutationError.message
-              : 'Не удалось выполнить действие. Попробуйте ещё раз.'}
-          </Alert>
-        )}
-
-        <div
-          className="my-listings-tabs"
-          role="tablist"
-          aria-label="Категории моих объявлений"
-        >
-          {tabs.map((tab) => {
-            const count = getListingsForTab(
-              listings,
-              tab.value,
-            ).length;
-
-            return (
+            {tabs.map((tab) => (
               <button
                 key={tab.value}
                 type="button"
@@ -562,14 +599,28 @@ export function MyListingsPage() {
                 onClick={() => handleTabChange(tab.value)}
               >
                 {tab.label}
-
-                <span className="my-listings-tab__count">
-                  {count}
-                </span>
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          <Button
+            component={Link}
+            to="/listings/create"
+            variant="contained"
+            startIcon={<ShoppingBagOutlined />}
+            className="my-listings-create-button"
+          >
+            Сдать вещи
+          </Button>
         </div>
+
+        {mutationError && (
+          <Alert severity="error">
+            {mutationError instanceof Error
+              ? mutationError.message
+              : 'Не удалось выполнить действие. Попробуйте ещё раз.'}
+          </Alert>
+        )}
 
         {visibleListings.length === 0 ? (
           <div className="my-listings-empty">
@@ -594,6 +645,7 @@ export function MyListingsPage() {
                 component={Link}
                 to="/listings/create"
                 variant="contained"
+                className="my-listings-empty__button"
               >
                 Создать объявление
               </Button>

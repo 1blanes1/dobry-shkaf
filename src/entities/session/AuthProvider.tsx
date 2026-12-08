@@ -53,8 +53,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const signOut = useCallback(() => {
     setToken(null);
-    queryClient.clear();
+    // Сначала обнуляем пользователя — подписчики (шапка, страницы) сразу перерисуются.
+    // queryClient.clear() здесь нельзя: он отцепляет запрос «me» от уже смонтированных компонентов,
+    // и интерфейс оставался «залогиненным» до перезагрузки страницы.
     queryClient.setQueryData(ME_QUERY_KEY, null);
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_QUERY_KEY[0] });
   }, [queryClient]);
 
   const value = useMemo(

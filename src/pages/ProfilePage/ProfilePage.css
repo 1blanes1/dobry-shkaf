@@ -195,3 +195,35 @@
     padding: 16px;
   }
 }
+
+.profile-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.profile-listing__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-listing__reason {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.profile-listing__side {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-listing__edit {
+  color: #00695c;
+  font-size: 13px;
+  font-weight: 600;
+}

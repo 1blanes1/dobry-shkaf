@@ -115,11 +115,13 @@ export async function removePoint(pointId: number): Promise<void> {
 
 export interface AdminUser {
   id: number;
-  phone: string;
+  phone: string | null;
+  vk_id?: string | null;
   first_name: string;
   city: string;
   role: 'user' | 'volunteer' | 'organizer' | 'admin';
   is_admin: boolean;
+  points_balance: number;
   memberships: { point_id: number; point_name: string; role: TeamRole }[];
   date_joined: string;
   is_active: boolean;
@@ -264,4 +266,46 @@ export async function getTeamMessages(pointId: number): Promise<TeamMessage[]> {
 
 export async function sendTeamMessage(pointId: number, text: string): Promise<TeamMessage> {
   return (await http.post<TeamMessage>(`/points/${pointId}/team-chat`, { text })).data;
+}
+
+// --- Заявки на роль ---
+
+export interface RoleRequest {
+  id: number;
+  user_id: number;
+  user_name: string;
+  point_id: number;
+  point_name: string;
+  role: TeamRole;
+  message: string;
+  status: 'pending' | 'approved' | 'rejected';
+  comment: string;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export async function getMyRoleRequests(): Promise<RoleRequest[]> {
+  return (await http.get<RoleRequest[]>('/me/role-requests')).data;
+}
+
+export async function createRoleRequest(pointId: number, role: TeamRole, message: string): Promise<RoleRequest> {
+  return (await http.post<RoleRequest>('/me/role-requests', { point_id: pointId, role, message })).data;
+}
+
+export async function getAdminRoleRequests(status: RoleRequest['status']): Promise<RoleRequest[]> {
+  return (await http.get<RoleRequest[]>('/admin/role-requests', { params: { status, page_size: 100 } })).data;
+}
+
+export async function decideRoleRequest(
+  requestId: number,
+  decision: 'approve' | 'reject',
+  comment: string,
+): Promise<RoleRequest> {
+  return (await http.post<RoleRequest>(`/admin/role-requests/${requestId}/decision`, { decision, comment })).data;
+}
+
+// --- Эко-баллы от администратора ---
+
+export async function grantPoints(userId: number, amount: number, comment: string): Promise<{ balance: number }> {
+  return (await http.post<{ balance: number }>(`/admin/users/${userId}/points`, { amount, comment })).data;
 }

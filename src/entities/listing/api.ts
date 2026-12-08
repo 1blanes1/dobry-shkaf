@@ -175,3 +175,22 @@ export async function decideListing(
   );
   return fromApi(response.data);
 }
+
+// --- Избранное (лайки) ---
+
+export interface FavoriteState {
+  listing_id: number;
+  is_favorite: boolean;
+  likes: number;
+}
+
+export async function getFavorites(): Promise<Listing[]> {
+  const response = await http.get<ApiListing[]>('/me/favorites', { params: { page_size: 100 } });
+  return response.data.map(fromApi);
+}
+
+export async function setFavorite(listingId: string | number, favorite: boolean): Promise<FavoriteState> {
+  const url = `/listings/${listingId}/favorite`;
+  const response = favorite ? await http.put<FavoriteState>(url) : await http.delete<FavoriteState>(url);
+  return response.data;
+}

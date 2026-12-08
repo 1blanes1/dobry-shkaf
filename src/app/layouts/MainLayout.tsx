@@ -20,12 +20,15 @@ import ReportGmailerrorredOutlinedIcon from '@mui/icons-material/ReportGmailerro
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
 import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
+import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
+import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
 import { useRole } from '../../entities/session/RoleProvider.tsx';
 import { ROLE_HOME, ROLE_LABELS, type ViewRole } from '../../entities/session/roles.ts';
 import { NotificationBell } from '../../features/notifications/NotificationBell.tsx';
+import { VkCallbackHandler } from '../../features/vk-auth/VkCallbackHandler.tsx';
 import './MainLayout.css';
 
 interface NavItem {
@@ -53,6 +56,7 @@ const ROLE_NAV: Record<Exclude<ViewRole, 'user'>, NavItem[]> = {
     { to: '/admin/points', label: 'Пункты', icon: <StorefrontOutlinedIcon /> },
     { to: '/admin/listings', label: 'Объявления', icon: <ArticleOutlinedIcon /> },
     { to: '/admin/users', label: 'Пользователи', icon: <PeopleOutlineRoundedIcon /> },
+    { to: '/admin/role-requests', label: 'Заявки на роль', icon: <HowToRegOutlinedIcon /> },
     { to: '/admin/complaints', label: 'Жалобы и отзывы', icon: <ReportGmailerrorredOutlinedIcon /> },
     { to: '/admin/analytics', label: 'Аналитика', icon: <InsightsOutlinedIcon /> },
     { to: '/admin/integrations', label: 'Интеграции', icon: <HubOutlinedIcon /> },
@@ -135,7 +139,7 @@ function AccountMenu() {
       >
         <div className="header-menu__title">
           <strong>{user.first_name}</strong>
-          <span>ID {user.id} · {user.phone}</span>
+          <span>ID {user.id} · {user.phone ?? 'вход через VK'}</span>
         </div>
         <Divider />
         <div className="header-menu__label">Режим работы</div>
@@ -146,8 +150,16 @@ function AccountMenu() {
           </MenuItem>
         ))}
         {roles.length === 1 && (
-          <div className="header-menu__hint">Роли волонтёра, организатора и администратора выдаёт администратор.</div>
+          <div className="header-menu__hint">Роли волонтёра и организатора выдаёт администратор по заявке.</div>
         )}
+        <MenuItem
+          onClick={() => {
+            close();
+            navigate('/role-request');
+          }}
+        >
+          {roles.length === 1 ? 'Стать волонтёром' : 'Заявка на роль'}
+        </MenuItem>
         <Divider />
         <MenuItem
           onClick={() => {
@@ -160,8 +172,16 @@ function AccountMenu() {
         <MenuItem
           onClick={() => {
             close();
-            signOut();
+            navigate('/favorites');
+          }}
+        >
+          Избранное
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            close();
             navigate('/');
+            signOut();
           }}
         >
           Выйти
@@ -238,6 +258,11 @@ export function MainLayout() {
                 </NavLink>
               )}
               {user && (
+                <NavLink to="/favorites" className={iconClass} title="Избранное" aria-label="Избранное">
+                  <FavoriteBorderRoundedIcon />
+                </NavLink>
+              )}
+              {user && (
                 <NavLink to="/chats" className={iconClass} title="Сообщения" aria-label="Сообщения">
                   <ChatBubbleOutlineRoundedIcon />
                 </NavLink>
@@ -250,6 +275,7 @@ export function MainLayout() {
       </header>
 
       <main className="app-content">
+        <VkCallbackHandler />
         <Outlet />
       </main>
 

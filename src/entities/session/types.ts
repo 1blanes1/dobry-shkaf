@@ -2,7 +2,9 @@ export type UserRole = 'user' | 'volunteer' | 'organizer' | 'admin';
 
 export interface User {
   id: number;
-  phone: string;
+  phone: string | null;
+  vk_id?: string | null;
+  avatar_url?: string;
   email: string | null;
   email_confirmed: boolean;
   first_name: string;
@@ -28,7 +30,7 @@ export interface AuthResult {
 }
 
 export interface LoginDto {
-  phone: string;
+  phone: string | null;
   password: string;
 }
 

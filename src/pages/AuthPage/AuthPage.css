@@ -43,3 +43,27 @@
     padding: 24px 18px;
   }
 }
+
+.auth-card__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: #90a4ae;
+  font-size: 13px;
+}
+
+.auth-card__divider::before,
+.auth-card__divider::after {
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+  content: '';
+}
+
+.auth-card__note {
+  margin: 10px 0 0;
+  color: #90a4ae;
+  font-size: 12px;
+  text-align: center;
+}

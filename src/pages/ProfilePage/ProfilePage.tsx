@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, Button, Chip } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -30,6 +31,7 @@ const reasonNames: Record<string, string> = {
   intake: 'Сдал вещи в пункт',
   issue: 'Выдача в пункте',
   exchange: 'Обмен',
+  admin: 'Начислено администратором',
 };
 
 const statusChips: Record<
@@ -44,6 +46,15 @@ const statusChips: Record<
   blocked: { label: 'Заблокировано', color: 'error' },
   archived: { label: 'Удалено', color: 'default' },
 };
+
+const LISTING_FILTERS: { key: string; label: string; statuses: ListingStatus[] | null }[] = [
+  { key: 'all', label: 'Все', statuses: null },
+  { key: 'draft', label: 'Черновики', statuses: ['draft'] },
+  { key: 'pending', label: 'На проверке', statuses: ['pending'] },
+  { key: 'rejected', label: 'Отклонённые', statuses: ['rejected', 'blocked'] },
+  { key: 'active', label: 'Опубликованные', statuses: ['active'] },
+  { key: 'completed', label: 'Отданные', statuses: ['completed'] },
+];
 
 function formatNumber(value: number, digits = 1) {
   return value.toLocaleString('ru-RU', { maximumFractionDigits: digits });
@@ -125,6 +136,7 @@ export function ProfilePage() {
   const eco = useQuery({ queryKey: ['my-eco'], queryFn: getMyEco });
   const exchanges = useQuery({ queryKey: ['my-exchanges'], queryFn: getMyExchanges });
   const listings = useQuery({ queryKey: ['my-listings'], queryFn: getMyListings });
+  const [listingFilter, setListingFilter] = useState('all');
 
   if (!user) {
     return null;
@@ -140,7 +152,7 @@ export function ProfilePage() {
         <div>
           <h1>{user.first_name}</h1>
           <p className="profile-hero__meta">
-            {roleNames[user.role]} · {user.phone} · ваш ID для пункта приёма: <strong>{user.id}</strong>
+            {roleNames[user.role]} · {user.phone ?? 'вход через VK'} · ваш ID для пункта приёма: <strong>{user.id}</strong>
           </p>
         </div>
       </header>
@@ -210,17 +222,55 @@ export function ProfilePage() {
             <p className="profile-empty">Вы ещё не создавали объявлений.</p>
           )}
           {listings.data && listings.data.length > 0 && (
-            <ul className="profile-list">
-              {listings.data.map((listing) => {
-                const chip = statusChips[listing.status ?? 'pending'];
-                return (
-                  <li key={listing.id} className="profile-listing">
-                    <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
-                    <Chip size="small" label={chip.label} color={chip.color} />
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <div className="profile-filters">
+                {LISTING_FILTERS.map((filter) => {
+                  const count = listings.data.filter(
+                    (listing) => !filter.statuses || filter.statuses.includes(listing.status ?? 'pending'),
+                  ).length;
+                  if (filter.statuses && count === 0) return null;
+                  return (
+                    <Chip
+                      key={filter.key}
+                      size="small"
+                      label={`${filter.label} ${count}`}
+                      onClick={() => setListingFilter(filter.key)}
+                      color={listingFilter === filter.key ? 'primary' : 'default'}
+                      variant={listingFilter === filter.key ? 'filled' : 'outlined'}
+                    />
+                  );
+                })}
+              </div>
+              <ul className="profile-list">
+                {listings.data
+                  .filter((listing) => {
+                    const filter = LISTING_FILTERS.find((item) => item.key === listingFilter);
+                    return !filter?.statuses || filter.statuses.includes(listing.status ?? 'pending');
+                  })
+                  .map((listing) => {
+                    const chip = statusChips[listing.status ?? 'pending'];
+                    const editable = ['draft', 'pending', 'rejected', 'active'].includes(listing.status ?? '');
+                    return (
+                      <li key={listing.id} className="profile-listing">
+                        <div className="profile-listing__main">
+                          <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
+                          {listing.rejectionReason && (
+                            <span className="profile-listing__reason">Причина: {listing.rejectionReason}</span>
+                          )}
+                        </div>
+                        <div className="profile-listing__side">
+                          <Chip size="small" label={chip.label} color={chip.color} />
+                          {editable && (
+                            <Link to={`/listings/${listing.id}/edit`} className="profile-listing__edit">
+                              {listing.status === 'draft' ? 'Дописать' : listing.status === 'rejected' ? 'Исправить' : 'Изменить'}
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </>
           )}
 
           <h2 className="profile-block__spaced">История баллов</h2>

@@ -12,6 +12,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { register } from '../../entities/session/api.ts';
 import { useAuth } from '../../entities/session/AuthProvider.tsx';
+import { VkLoginButton } from '../../features/vk-auth/VkLoginButton.tsx';
 import { getErrorMessage } from '../../shared/api/http.ts';
 import { normalizePhone, safeNext } from './authHelpers.ts';
 
@@ -114,6 +115,7 @@ export function RegisterPage() {
             </Button>
           </Stack>
         </form>
+        <VkLoginButton next={next} />
 
         <p className="auth-card__switch">
           Уже есть аккаунт?{' '}

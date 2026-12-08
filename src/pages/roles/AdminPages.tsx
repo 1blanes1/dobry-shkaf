@@ -5,7 +5,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getPointById, getPoints } from '../../entities/collection-point/api.ts';
 import {
   addTeamMember,
+  decideRoleRequest,
+  getAdminRoleRequests,
   getAdminUsers,
+  grantPoints,
+  type RoleRequest,
   removePoint,
   setUserAdmin,
   type AdminUser,
@@ -154,11 +158,26 @@ function UserRow({ person, currentUserId }: { person: AdminUser; currentUserId: 
     if (pointId) addToTeam.mutate();
   };
 
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const grant = useMutation({
+    mutationFn: () => grantPoints(person.id, Number(amount), reason.trim()),
+    onSuccess: () => {
+      setAmount('');
+      setReason('');
+      refresh();
+    },
+  });
+  const amountValid = Number.isInteger(Number(amount)) && Number(amount) !== 0;
+
   return (
     <article className="admin-user">
       <div className="admin-user__main">
         <strong>{person.first_name}</strong>
-        <span className="panel-muted" style={{ margin: 0 }}>ID {person.id} · {person.phone}</span>
+        <span className="panel-muted" style={{ margin: 0 }}>
+          ID {person.id} · {person.phone ?? (person.vk_id ? `VK ${person.vk_id}` : 'без телефона')} ·{' '}
+          <strong>{person.points_balance} баллов</strong>
+        </span>
         <div className="admin-user__chips">
           <Chip size="small" label={ROLE_LABELS[person.role]} color={person.role === 'user' ? 'default' : 'success'} />
           {person.memberships.map((membership) => (
@@ -198,8 +217,38 @@ function UserRow({ person, currentUserId }: { person: AdminUser; currentUserId: 
         {person.is_admin ? 'Снять админа' : 'Сделать админом'}
       </Button>
 
-      {(addToTeam.error ?? toggleAdmin.error) && (
-        <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{getErrorMessage(addToTeam.error ?? toggleAdmin.error)}</Alert>
+      <form
+        className="admin-user__points"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (amountValid) grant.mutate();
+        }}
+      >
+        <TextField
+          size="small"
+          type="number"
+          label="Баллы (+/−)"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          sx={{ width: 130 }}
+        />
+        <TextField
+          size="small"
+          label="За что (увидит участник)"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          sx={{ flex: 1, minWidth: 200 }}
+        />
+        <Button type="submit" size="small" variant="contained" color="success" disabled={!amountValid || grant.isPending}>
+          {Number(amount) < 0 ? 'Списать' : 'Начислить'}
+        </Button>
+        {grant.isSuccess && <span className="work-found">✓ Баланс: {grant.data.balance}</span>}
+      </form>
+
+      {(addToTeam.error ?? toggleAdmin.error ?? grant.error) && (
+        <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>
+          {getErrorMessage(addToTeam.error ?? toggleAdmin.error ?? grant.error)}
+        </Alert>
       )}
     </article>
   );
@@ -216,7 +265,7 @@ export function AdminUsersPage() {
       <RoleHero
         badge="Администратор"
         title="Пользователи и роли"
-        text="Назначайте волонтёров и организаторов пунктов и выдавайте права администратора. Снять роль в пункте можно в разделе «Пункты» → команда."
+        text="Назначайте волонтёров и организаторов, выдавайте права администратора и начисляйте эко-баллы. Снять роль в пункте можно в разделе «Пункты» → команда."
         stats={[{ label: 'Найдено', value: users.data?.length ?? '—' }]}
       />
       <form
@@ -526,6 +575,96 @@ export function AdminIntegrationsPage() {
               color={item.status === 'ok' ? 'success' : item.status === 'warning' ? 'warning' : 'error'}
             />
           </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// --- Заявки на роль -------------------------------------------------------------
+
+const REQUEST_TABS: { value: RoleRequest['status']; label: string }[] = [
+  { value: 'pending', label: 'Новые' },
+  { value: 'approved', label: 'Одобренные' },
+  { value: 'rejected', label: 'Отклонённые' },
+];
+
+function RoleRequestCard({ request }: { request: RoleRequest }) {
+  const queryClient = useQueryClient();
+  const [comment, setComment] = useState('');
+  const decision = useMutation({
+    mutationFn: (value: 'approve' | 'reject') => decideRoleRequest(request.id, value, comment.trim()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-role-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+    },
+  });
+
+  return (
+    <div className="panel complaint">
+      <div className="complaint__head">
+        <span>
+          {request.user_name} (ID {request.user_id}) → {request.role === 'organizer' ? 'Организатор' : 'Волонтёр'}
+        </span>
+        <Chip size="small" label={request.point_name} />
+      </div>
+      {request.message && <p className="complaint__text">«{request.message}»</p>}
+      <p className="panel-muted">{new Date(request.created_at).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</p>
+      {request.status === 'pending' ? (
+        <>
+          <TextField
+            fullWidth
+            size="small"
+            label="Комментарий участнику (необязательно)"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+          />
+          <div className="complaint__actions">
+            <Button variant="contained" disabled={decision.isPending} onClick={() => decision.mutate('approve')}>
+              Одобрить и выдать роль
+            </Button>
+            <Button color="inherit" disabled={decision.isPending} onClick={() => decision.mutate('reject')}>
+              Отклонить
+            </Button>
+          </div>
+          {decision.isError && <Alert severity="error" sx={{ mt: 1 }}>{getErrorMessage(decision.error)}</Alert>}
+        </>
+      ) : (
+        request.comment && <p className="panel-muted">Ответ: {request.comment}</p>
+      )}
+    </div>
+  );
+}
+
+export function AdminRoleRequestsPage() {
+  const [status, setStatus] = useState<RoleRequest['status']>('pending');
+  const requests = useQuery({ queryKey: ['admin-role-requests', status], queryFn: () => getAdminRoleRequests(status) });
+  const pending = useQuery({ queryKey: ['admin-role-requests', 'pending'], queryFn: () => getAdminRoleRequests('pending') });
+
+  return (
+    <section>
+      <RoleHero
+        badge="Администратор"
+        title="Заявки на роль"
+        text="Участники просят стать волонтёрами или организаторами пунктов. После одобрения роль выдаётся сразу."
+        stats={[{ label: 'Новых заявок', value: pending.data?.length ?? '—' }]}
+      />
+      <div className="admin-search">
+        {REQUEST_TABS.map((tab) => (
+          <Chip
+            key={tab.value}
+            label={tab.label}
+            onClick={() => setStatus(tab.value)}
+            color={status === tab.value ? 'primary' : 'default'}
+            variant={status === tab.value ? 'filled' : 'outlined'}
+          />
+        ))}
+      </div>
+      {requests.isError && <Alert severity="error">{getErrorMessage(requests.error)}</Alert>}
+      {requests.isSuccess && requests.data.length === 0 && <p className="panel-muted">Заявок нет.</p>}
+      <div className="admin-users">
+        {(requests.data ?? []).map((request) => (
+          <RoleRequestCard key={request.id} request={request} />
         ))}
       </div>
     </section>

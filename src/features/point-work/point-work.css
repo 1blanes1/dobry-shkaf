@@ -657,3 +657,35 @@
   padding: 12px 20px;
   border-top: 1px solid #f0f0f0;
 }
+
+/* Выбор роли в заявке */
+
+.role-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.role-choice__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.role-choice__item span {
+  color: #607d8b;
+  font-size: 13px;
+}
+
+.role-choice__item--active {
+  border-color: #00695c;
+  background: #f2ffc5;
+  box-shadow: 0 0 0 1px #00695c;
+}

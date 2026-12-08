@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useFavorites } from '../../../features/favorites/useFavorites.ts';
 
 import {
   Card,
@@ -25,7 +25,8 @@ const exchangeTypeLabels: Record<string, string> = {
 };
 
 export function ListingCard({ listing }: ListingCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const favorites = useFavorites();
+  const isFavorite = favorites.isFavorite(listing.id);
 
   const coverImage = listing.images?.[0];
 
@@ -141,7 +142,7 @@ export function ListingCard({ listing }: ListingCardProps) {
               : 'Добавить в избранное'
           }
           aria-pressed={isFavorite}
-          onClick={() => setIsFavorite((current) => !current)}
+          onClick={() => favorites.toggle(listing)}
         >
           <svg
             viewBox="0 0 24 24"

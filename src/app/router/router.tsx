@@ -16,6 +16,8 @@ import { LoginPage } from '../../pages/AuthPage/LoginPage.tsx';
 import { RegisterPage } from '../../pages/AuthPage/RegisterPage.tsx';
 import { ProfilePage } from '../../pages/ProfilePage/ProfilePage.tsx';
 import { ChatsPage } from '../../pages/ChatsPage/ChatsPage.tsx';
+import { FavoritesPage } from '../../pages/FavoritesPage/FavoritesPage.tsx';
+import { RoleRequestPage } from '../../pages/RoleRequestPage/RoleRequestPage.tsx';
 import { NotFoundPage } from '../../pages/NotFoundPage/NotFoundPage.tsx';
 import {
   VolunteerChatPage,
@@ -34,6 +36,7 @@ import {
   AdminAnalyticsPage,
   AdminComplaintsPage,
   AdminIntegrationsPage,
+  AdminRoleRequestsPage,
   AdminListingsPage,
   AdminPointsPage,
   AdminUsersPage,
@@ -59,6 +62,8 @@ export const router = createBrowserRouter([
       { path: 'register', element: <RegisterPage /> },
       { path: 'profile', element: authed(<ProfilePage />) },
       { path: 'chats', element: authed(<ChatsPage />) },
+      { path: 'favorites', element: authed(<FavoritesPage />) },
+      { path: 'role-request', element: authed(<RoleRequestPage />) },
       { path: 'chats/:id', element: authed(<ChatsPage />) },
 
       // Волонтёр
@@ -81,6 +86,7 @@ export const router = createBrowserRouter([
       { path: 'admin/points', element: forRole('admin', <AdminPointsPage />) },
       { path: 'admin/listings', element: forRole('admin', <AdminListingsPage />) },
       { path: 'admin/users', element: forRole('admin', <AdminUsersPage />) },
+      { path: 'admin/role-requests', element: forRole('admin', <AdminRoleRequestsPage />) },
       { path: 'admin/complaints', element: forRole('admin', <AdminComplaintsPage />) },
       { path: 'admin/analytics', element: forRole('admin', <AdminAnalyticsPage />) },
       { path: 'admin/integrations', element: forRole('admin', <AdminIntegrationsPage />) },

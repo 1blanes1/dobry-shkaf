@@ -32,3 +32,9 @@ export async function getMyEco(): Promise<EcoStats> {
   const response = await http.get<EcoStats>('/me/eco');
   return response.data;
 }
+
+/** Вход через VK ID: сервер проверяет токен VK и находит или создаёт участника */
+export async function loginWithVk(accessToken: string): Promise<AuthResult> {
+  const response = await http.post<AuthResult>('/auth/vk', { access_token: accessToken });
+  return response.data;
+}

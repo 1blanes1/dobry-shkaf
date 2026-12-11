@@ -1,0 +1,330 @@
+
+/* Основная структура страницы */
+
+.favorites-page.account-page-container {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 140px;
+}
+
+/* Боковая панель */
+
+.favorites-page > .profile-sidebar {
+  flex: 0 0 177px;
+  width: 177px;
+  min-width: 177px;
+}
+
+/* Основная область */
+
+.favorites-content {
+  display: flex;
+  flex: 0 1 954px;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 954px;
+  min-width: 0;
+}
+
+/* Заголовок */
+
+.favorites-title {
+  display: flex;
+  align-items: flex-end;
+
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+
+  color: #212121;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+/* Вкладки */
+
+.favorites-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 297px;
+  max-width: 100%;
+  height: 49px;
+  min-height: 49px;
+  margin: 0;
+}
+
+.favorites-tab {
+  position: relative;
+
+  display: flex;
+  flex: 0 0 114px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+
+  width: 114px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 6px;
+
+  border: none;
+  background: transparent;
+  color: #49454f;
+
+  font-family: 'Gilroy', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-align: center;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.favorites-tab:nth-child(2) {
+  flex-basis: 112px;
+  width: 112px;
+}
+
+.favorites-tab:hover {
+  color: #00695c;
+}
+
+.favorites-tab--active {
+  color: #1c1b1f;
+  font-weight: 500;
+}
+
+.favorites-tab--active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  height: 2px;
+
+  background: #00695c;
+  content: '';
+}
+
+/* Разделитель под вкладками */
+
+.favorites-divider {
+  flex: 0 0 1px;
+
+  width: 100%;
+  height: 1px;
+
+  background: #cac4d0;
+}
+
+/* Список объявлений */
+
+.favorites-content .listings-list-wrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+.favorites-content .listings-list {
+  grid-template-columns: repeat(3, minmax(0, 300px));
+  justify-content: space-between;
+  column-gap: 20px;
+  row-gap: 35px;
+  width: 100%;
+}
+
+.favorites-content .listing-card.MuiCard-root {
+  width: 100%;
+  max-width: 300px;
+  height: 322px;
+}
+
+/* Список пунктов приёма */
+
+.favorites-content .points-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  width: 100%;
+  max-width: 954px;
+  column-gap: 80px;
+  row-gap: 27px;
+}
+
+.favorites-content .point-card {
+  height: 148px;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.favorites-content .point-card__header {
+  align-items: center;
+  min-height: 45px;
+}
+
+.favorites-content .point-card__footer {
+  height: 54px;
+}
+
+.favorites-content .point-card__info {
+  height: 54px;
+}
+
+/* Пустое состояние */
+
+.favorites-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+
+  width: 100%;
+  min-height: 300px;
+  padding: 35px 20px;
+
+  border-radius: 20px;
+  background: #ffffff;
+
+  text-align: center;
+}
+
+.favorites-empty h2 {
+  margin: 0;
+
+  color: #212121;
+  font-family: 'HSE Sans', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.favorites-empty p {
+  max-width: 440px;
+  margin: 12px 0 22px;
+
+  color: #757575;
+  font-family: 'Gilroy', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.favorites-empty__button.MuiButton-root {
+  min-height: 40px;
+  padding: 8px 20px;
+
+  border-radius: 12px;
+  background: #00695c;
+  color: #ffffff;
+
+  font-family: 'Gilroy', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.favorites-empty__button.MuiButton-root:hover {
+  background: #00574d;
+  box-shadow: none;
+}
+
+/* Загрузка */
+
+.favorites-state {
+  padding: 24px 0;
+
+  color: #757575;
+  font-family: 'Gilroy', Arial, sans-serif;
+  font-size: 15px;
+}
+
+/* Планшеты и небольшие ноутбуки */
+
+@media (max-width: 1100px) {
+  .favorites-page.account-page-container {
+    gap: clamp(32px, 9vw, 100px);
+  }
+
+  .favorites-content .listings-list {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: space-between;
+  }
+}
+
+/* Мобильная и компактная версия */
+
+@media (max-width: 900px) {
+  .favorites-page.account-page-container {
+    flex-direction: column;
+    gap: 32px;
+    margin-top: 24px;
+  }
+
+  .favorites-page > .profile-sidebar {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .favorites-content {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .favorites-content .points-list {
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .favorites-content .listings-list {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: center;
+    justify-items: center;
+  }
+
+  .favorites-content .points-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .favorites-tabs {
+    width: 100%;
+  }
+
+  .favorites-tab {
+    flex: 1 1 50%;
+    width: auto;
+  }
+
+  .favorites-tab:nth-child(2) {
+    flex-basis: 50%;
+    width: auto;
+  }
+
+  .favorites-empty {
+    min-height: 260px;
+    padding: 25px 16px;
+  }
+
+  .favorites-empty h2 {
+    font-size: 20px;
+  }
+
+  .favorites-empty p {
+    font-size: 14px;
+  }
+}

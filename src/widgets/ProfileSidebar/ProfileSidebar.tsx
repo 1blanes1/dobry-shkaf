@@ -15,7 +15,7 @@ import type { UserProfile } from '../../entities/user/types.ts';
 
 import './ProfileSidebar.css';
 
-type ProfileSection = 'data' | 'listings';
+type ProfileSection = 'data' | 'listings' | 'favorites';
 
 interface ProfileSidebarProps {
   profile: UserProfile;
@@ -119,14 +119,17 @@ export function ProfileSidebar({
             <span>История обмена</span>
           </button>
 
-          <button
-            type="button"
-            className="profile-menu-item"
-            disabled
+          <NavLink
+            to="/profile/favorites"
+            className={() =>
+              activeSection === 'favorites'
+                ? 'profile-menu-item profile-menu-item--active'
+                : 'profile-menu-item'
+            }
           >
             <FavoriteBorderRounded />
-            <span>Избранные</span>
-          </button>
+            <span>Избранное</span>
+          </NavLink>
 
           <button
             type="button"

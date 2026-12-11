@@ -200,14 +200,14 @@ export function AppHeader() {
             <MapOutlined />
           </NavLink>
 
-          <NavLink
-            to="/listings"
+          <span
             className="app-header__icon-link"
-            aria-label="Обмен вещами"
-            title="Обмен вещами"
+            role="img"
+            aria-label="Эко-трекер"
+            title="Эко-трекер появится позже"
           >
             <SpaOutlined />
-          </NavLink>
+          </span>
 
           <IconButton
             className="app-header__icon-button"
